@@ -25,9 +25,9 @@ The reference mission is a 40-second helical descent under thruster degradation,
 
 ## Results
 
-The system was evaluated through 1,200 holdout simulations across eight operating conditions, followed by 340 additional simulations examining sensor noise and measurement delays.
+The final evaluation comprised 1,200 simulations across eight operating conditions using independent test draws, followed by 340 additional simulations examining sensor noise and measurement delays.
 
-Mean position tracking RMSE remained below 8 cm across all eight holdout scenarios over the 15–40 s evaluation interval.
+Mean position tracking RMSE remained below 8 cm across all eight final evaluation scenarios over the 15–40 s evaluation interval.
 
 | Comparison | Before | After |
 |---|---:|---:|
@@ -41,9 +41,9 @@ Under delayed and dropped measurements, acquisition-time replay reduced mean tra
 
 Replay remained effective at tested USBL delays up to the configured 700 ms measurement-age limit. Doubling the actual sensor-noise standard deviation while keeping filter assumptions fixed increased full-mission tracking RMSE from 7.27 cm to 12.01 cm.
 
-![Paired tracking RMSE differences across holdout scenarios](figures/evaluation/01_tracking_contrasts.png)
+![Paired tracking RMSE differences across final evaluation scenarios](figures/evaluation/01_tracking_contrasts.png)
 
-[Evaluation results](docs/reports/holdout_report.md) · [Sensitivity analysis](docs/reports/sensitivity_report.md)
+[Experimental results](docs/reports/holdout_report.md) · [Sensitivity analysis](docs/reports/sensitivity_report.md)
 
 ## Running the simulation
 
@@ -75,7 +75,7 @@ Open http://127.0.0.1:8765 in a WebGL-capable browser.
 
 The viewer includes healthy operation, delayed measurements and combined model uncertainty. MATLAB is not required for replay.
 
-The representative vehicle model uses the same eight thruster mounting positions and directions as the simulation.
+The representative vehicle model uses the same eight thruster mounting positions and directions as the simulation. [Viewer guide](demo/README.md)
 
 ## Repository structure
 

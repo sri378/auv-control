@@ -51,7 +51,7 @@ export function missionCue(mission, time, comparison) {
     const [latch] = mission.shadow.latch;
     const fault = mission.fault;
     if (time >= mission.time.at(-1)) {
-        return ['Mission complete', 'Compare each system’s tracking RMSE in the two scoring windows. Lower is closer to the path. This replay shows one seed.'];
+        return ['Mission complete', 'Compare each system’s tracking RMSE in the two scoring windows. Lower is closer to the path. These metrics describe individual recorded missions.'];
     }
     if (fault && time >= fault.time) {
         const response = mission.shadow.affects_allocation
@@ -66,7 +66,7 @@ export function missionCue(mission, time, comparison) {
         return [`${latch[0].toFixed(2)} s · Diagnostic prediction: T${latch[1]}`, message+
             (mission.shadow.affects_allocation ? '' : ' The flag does not change thrust allocation.')];
     }
-    return ['The descent begins', `The simulated robot starts ${mission.tracking_error[0].toFixed(2)} m from the programmed path. The same seeded starting offset is applied to each system.`];
+    return ['The descent begins', `The simulated robot starts ${mission.tracking_error[0].toFixed(2)} m from the programmed path. Each architecture uses the same initial position offset.`];
 }
 
 export const components = [

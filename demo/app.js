@@ -224,7 +224,7 @@ async function main() {
             el('architecture_summary').textContent = systems.map(system => system.label+': '+system.summary).join(' ');
             el('architecture_technical').textContent = systems.map(system => system.technical).join(' ');
             el('guide_title').textContent = '';
-            el('recording_details').textContent = `Recorded MATLAB holdout · Seed ${mission.seed} · Scenario ${mission.scenario} · Candidate final-candidate-v1 · Preregistration ccfc874`;
+            el('recording_details').textContent = `Recorded MATLAB mission · Scenario ${mission.scenario} · Seed ${mission.seed}`;
             el('recording_sources').replaceChildren(...[mission,comparison].filter(Boolean).map(run => {
                 const source = document.createElement('li');
                 source.textContent = `${name(run.architecture)} · ${run.id} · ${run.source} · SHA-256 ${run.source_sha256}`;

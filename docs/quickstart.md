@@ -10,7 +10,7 @@ No MATLAB is needed. From the repository root, run:
 python3 -m http.server 8765 --bind 127.0.0.1 --directory demo
 ```
 
-Open `http://127.0.0.1:8765/`. Select Healthy, Transport or Combined, then choose the architecture to play and optionally another to overlay. Each comparison uses seed 9201. Mission metrics identify the full 0–40 s and post-boundary 15–40 s scoring windows. The means and confidence intervals across all 30 holdout seeds are in the [holdout report](reports/holdout_report.md).
+Open `http://127.0.0.1:8765/`. Select Healthy, Transport or Combined, then choose the architecture to play and optionally another to overlay. Matched comparisons share the same initial conditions and random draws. Mission metrics identify the full 0–40 s and post-boundary 15–40 s scoring windows. The aggregate means and confidence intervals are in the [experimental results](reports/holdout_report.md).
 
 Healthy has no injected fault or extra transmission delay. Transport adds delayed and dropped navigation packets. Combined also adds hydrodynamic, actuator and current mismatch and injects a 70% loss of T2 effectiveness at 15 s. In the recorded Combined final mission, the detector incorrectly flagged T6 at 2.60 s, a false alarm before fault onset. The detector monitors thruster health without influencing thrust allocation. Its predictions also have no influence on navigation. [Replay and vehicle geometry](../demo/README.md)
 
@@ -18,14 +18,14 @@ Healthy has no injected fault or extra transmission delay. Transport adds delaye
 
 Use a licensed local MATLAB installation for the terminal commands below. Viewers can use the browser replay without a license. Install MATLAB through MathWorks or check whether your institution provides access. MATLAB Online is an alternative for running the MATLAB commands interactively after making the files available there. The commands below were tested on local MATLAB R2025b Update 4. [Install MATLAB](https://www.mathworks.com/help/install/ug/install-products-with-internet-connection.html) · [MATLAB Online](https://www.mathworks.com/products/matlab-online.html)
 
-From the repository root, check MATLAB and run the default development example:
+From the repository root, check MATLAB and run the default example:
 
 ```sh
 matlab -singleCompThread -batch "disp(version)"
 matlab -singleCompThread -batch "log=run_all; whos log"
 ```
 
-`run_all` uses FaultActuator and development seed 750201. It prints post-onset position RMSE and returns a history struct. To select another scenario, use the configuration factory:
+`run_all` uses FaultActuator with a fixed random seed. It prints post-onset position RMSE and returns a history struct. To select another scenario, use the configuration factory:
 
 ```sh
 matlab -singleCompThread -batch "addpath('src'); setup_paths; [c,sc,p,m,e]=final_case('Transport'); log=simulate_case(c,sc,750201,p,false,m,e); metrics=stage_e_metrics(log,c); disp(metrics.PositionRMSE_m)"
@@ -45,7 +45,7 @@ legend('Reference','Actual');
 exportgraphics(f,fullfile(tempdir,'auv_trajectory.png'));
 ```
 
-Run existing validation and inspect the read-only evaluation ledger:
+Run existing validation and inspect the evaluation configuration:
 
 ```sh
 matlab -singleCompThread -batch "run_all('validation')"
@@ -54,12 +54,6 @@ matlab -singleCompThread -batch "run_all('evaluation')"
 
 The regression suite uses the bundled historical MATLAB sources and [archived benchmark histories](../tests/fixtures/benchmark_logs.mat). Keep the archived MAT file for validation. The default simulation and browser replay use their own inputs. Evaluation mode lists the 1,200 planned jobs without launching them.
 
-## Export or reproduce recorded evidence
+## Export and reproduction
 
-If the local raw histories are available and Python has NumPy and SciPy, export one mission with:
-
-```sh
-python3 -B demo/export_demo.py --scenario Transport --architecture replay
-```
-
-The exporter verifies the recorded full-rate metrics, then writes portable display data. Browser visitors can use the included files without exporting. See [reproducibility](reproducibility.md) for source provenance, validation commands and storage requirements.
+The included recorded missions play directly in the browser. See [reproducibility](reproducibility.md#recorded-missions-and-browser-tests) for exporting raw histories, browser tests and media recording.

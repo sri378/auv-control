@@ -37,7 +37,7 @@
                     <p>The final controller and Baseline runs also differ in navigation and thrust allocation. The comparison reflects these combined changes.</p>
                     <p id="recording_details"></p>
                     <ul id="recording_sources" class="recording_sources"></ul>
-                    <p>Reproduce the browser files with <code>python3 -B demo/export_demo.py</code> from the archived local histories. Seed selection follows the committed holdout ledger.</p>
+                    <p>Export and verification instructions are in the repository’s reproducibility guide.</p>
                 </details>
             </div>
         </section>
@@ -165,15 +165,15 @@
             </section>
             <section class="findings">
                 <h2>What the studies found</h2>
-                <h3>Preregistered holdout · 30 matched seeds per condition</h3>
+                <h3>Final evaluation · 30 matched trials per condition</h3>
                 <p>Under combined disturbances, mean post-fault tracking RMSE was <strong>0.0777 m</strong> for the final controller and <strong>0.2753 m</strong> for Baseline. Navigation, control and allocation all differed.</p>
                 <p>With delayed and lost aiding alone, the otherwise matched replay arm reduced mean 15–40 s tracking RMSE from <strong>0.2885 to 0.0619 m</strong> relative to arrival-time fusion.</p>
                 <p>Under actuator mismatch with a fault, the final detector produced false alarms before fault onset in <strong>30 of 30</strong> runs. Desktop MATLAB recorded <strong>11</strong> navigation updates above the <strong>10 ms</strong> threshold across four final-system runs.</p>
-                <h3>Separate post-holdout sensitivity study · 20 matched seeds</h3>
+                <h3>Sensitivity study · 20 matched trials</h3>
                 <p>Doubling actual sensor-noise standard deviations while keeping the filter settings fixed raised normalized NEES from <strong>1.032 to 2.993</strong>. Values near one indicate better agreement between estimation error and the stated uncertainty.</p>
                 <p>Both modes admitted USBL fixes at exactly <strong>700 ms</strong> and rejected fixes older than the configured boundary. In the controlled sweep, fusing 700 ms-old fixes as current produced <strong>0.320 m</strong> full-mission tracking RMSE, worse than the <strong>0.263 m</strong> observed when all USBL fixes were rejected at 800 ms. Replay at 700 ms achieved <strong>0.080 m</strong>.</p>
                 <p>These studies used simulation. They do not establish hardware performance, real-time execution on a vehicle or reliable identification of the failing thruster.</p>
-                <details class="technical"><summary>Evidence and methods</summary><p>See HOLDOUT_REPORT.md and the evaluation tables at 3c1f4a6, and SENSITIVITY_REPORT.md and the sensitivity tables at f0bc95e in the repository. The sensitivity study is separate from the preregistered holdout.</p></details>
+                <details class="technical"><summary>Evidence and methods</summary><p>The experimental results, methods and limitations are documented in the repository’s evaluation and sensitivity reports. The sensitivity study uses separate random draws.</p></details>
             </section>
         </section>
     </main>

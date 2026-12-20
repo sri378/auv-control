@@ -79,7 +79,8 @@ def verify(chrome):
     assert chrome.evaluate("document.querySelectorAll('#metrics dd').length === 1")
     assert "T8 diagnostic prediction" not in chrome.evaluate("event_key.textContent")
     assert chrome.evaluate("!document.body.innerText.includes('Seed 9201') && !document.body.innerText.includes('eval_v1_9201')")
-    assert chrome.evaluate("recording_details.textContent.includes('Seed 9201') && recording_sources.textContent.includes('eval_v1_9201_Combined_final')")
+    assert chrome.evaluate("recording_details.textContent.includes('Recorded MATLAB mission') && recording_details.textContent.includes('Seed 9201') && recording_sources.textContent.includes('eval_v1_9201_Combined_final')")
+    assert chrome.evaluate("!recording_details.textContent.includes('final-candidate') && !recording_details.textContent.includes('Preregistration')")
     clip = chrome.evaluate("""(() => {
         const r=document.querySelector('#viewport').getBoundingClientRect();
         return {x:r.x,y:r.y,width:r.width,height:r.height,scale:1};
@@ -141,6 +142,8 @@ def verify(chrome):
     assert scene() == single_view
     select(chrome,"comparison","historical")
     assert chrome.evaluate("document.querySelector('#markers .fault').getAttribute('aria-label').includes('15.00 s')")
+    chrome.seek(1)
+    assert "initial position offset" in chrome.evaluate("guide_text.textContent")
     chrome.seek(14.995)
     assert chrome.evaluate("document.querySelectorAll('.thruster.failed').length") == 0
     chrome.seek(15)
@@ -150,6 +153,7 @@ def verify(chrome):
     assert "without using the detector" in chrome.evaluate("guide_text.textContent")
     chrome.seek(40)
     assert chrome.evaluate("guide_title.textContent") == "Mission complete"
+    assert "individual recorded missions" in chrome.evaluate("guide_text.textContent")
     chrome.seek(18)
     frame = MISSION["time"].index(18)
     bar = MISSION["produced"][frame][1]
@@ -255,7 +259,8 @@ def verify(chrome):
     assert chrome.evaluate("document.querySelectorAll('#loop_steps button').length") == 8
     chrome.evaluate("document.querySelectorAll('#loop_steps button')[5].click()")
     assert "pressure sensor" in chrome.evaluate("component_text.textContent")
-    assert "Separate post-holdout" in chrome.evaluate("document.querySelector('.findings').textContent")
+    assert "Final evaluation · 30 matched trials per condition" in chrome.evaluate("document.querySelector('.findings').textContent")
+    assert "Sensitivity study · 20 matched trials" in chrome.evaluate("document.querySelector('.findings').textContent")
     chrome.viewport(390,844,mobile=True)
     time.sleep(.2)
     assert chrome.evaluate("document.documentElement.scrollWidth") == 390

@@ -1,10 +1,10 @@
-# Final independent holdout evaluation
+# Final independent evaluation
 
 The frozen inspection AUV passed all six matched tracking, squared produced-thrust and command-variation gates against StageAGuarded in Healthy and FaultOnly. Bounded integral control passed its practical tracking screen in FaultOnly, FaultActuator and Combined. Acquisition-time replay gave the largest tracking and navigation gains when aiding was delayed. Every final run met the per-run P99 and logical history budgets, but four final runs had individual navigation deadline misses. The fault detector still produced false alarms before fault onset or in healthy runs under strong actuator mismatch.
 
 ## Execution and analysis
 
-The final architecture was evaluated using the pre-specified protocol. All 1,200 expected IDs completed exactly once: 30 distinct seeds, five architectures and eight scenarios, with 240 seed–scenario blocks and 960 paired contrasts across 32 scenario-level comparisons. No run failed its numerical guards and there were no missing, invalid or duplicate records. Simulations ran in MATLAB R2025b Update 4. Nine retained tapes were timed serially. [Holdout protocol](../protocols/evaluation_manifest.md) · [Actual reconciliation](../../results/evaluation/analysis/reconciliation.csv)
+The final architecture was evaluated using the pre-specified independent holdout protocol. All 1,200 expected IDs completed exactly once: 30 distinct seeds, five architectures and eight scenarios, with 240 seed–scenario blocks and 960 paired contrasts across 32 scenario-level comparisons. No run failed its numerical guards and there were no missing, invalid or duplicate records. Simulations ran in MATLAB R2025b Update 4. Nine retained tapes were timed serially. [Holdout protocol](../protocols/evaluation_manifest.md) · [Actual reconciliation](../../results/evaluation/analysis/reconciliation.csv)
 
 Intervals below are the pre-specified 50,000-draw percentile intervals on same-seed pairs. Each cell has 30 complete pairs. Seeds repeat across scenarios and arms, so the study has 30 independent draws per cell. The stress comparisons are scenario-specific and exploratory. The analysis preserves individual values, finite denominators, median, extrema and worst IDs. [Paired seed values](../../results/evaluation/analysis/paired_seeds.csv) · [All contrasts](../../results/evaluation/analysis/paired_contrasts.csv) · [Absolute distributions](../../results/evaluation/analysis/arm_distributions.csv) · [Worst IDs](../../results/evaluation/analysis/worst_by_arm.csv)
 

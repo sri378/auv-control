@@ -16,15 +16,15 @@ python3 -B tools/validate.py
 python3 -m http.server 8765 --bind 127.0.0.1 --directory demo
 ```
 
-The default simulation returns 8,001 samples and approximately 0.0562 m post-onset position RMSE. The regression suite checks dynamics, allocation, navigation, control and equivalence against the included numerical reference fixtures. Evaluation mode lists the planned jobs. Open http://127.0.0.1:8765/ for recorded playback. See the [quickstart](quickstart.md) and [browser tests](../demo/README.md#verify-or-capture).
+The default simulation returns 8,001 samples and approximately 0.0562 m post-onset position RMSE. The regression suite checks dynamics, allocation, navigation, control and equivalence against the included numerical reference fixtures. Evaluation mode lists the planned jobs. Open http://127.0.0.1:8765/ for recorded playback. See the [quickstart](quickstart.md) and [browser tests](#recorded-missions-and-browser-tests).
 
 ## Inspecting experimental results
 
-- [Holdout protocol](protocols/evaluation_manifest.md) and [results](../results/evaluation/analysis/) contain 1,200 missions, paired comparisons and acceptance outcomes.
+- [Final evaluation protocol](protocols/evaluation_manifest.md) and [results](../results/evaluation/analysis/) contain 1,200 missions, paired comparisons and acceptance outcomes.
 - [Sensitivity protocol](protocols/sensitivity_manifest.md) and [results](../results/sensitivity/) contain 340 noise and delay cases.
 - [Scientific figures](../figures/) and [experiment reports](reports/) document the findings and limitations.
 
-The included CSV records preserve all individual outcomes. The full-rate holdout histories and untimed serial references are retained in the separate research archive. The browser includes eight decimated histories with metrics calculated at the original scoring rate.
+The included CSV records preserve all individual outcomes. The full-rate holdout histories and untimed serial references are retained in the separate research archive. The browser includes eight recorded missions with metrics calculated at the original scoring rate.
 
 ## Reproducing the experiments
 
@@ -56,3 +56,43 @@ python3 -B experiments/sensitivity/plot_sensitivity.py
 ```
 
 Timing depends on the host. The recorded results remain the reference for the reported conclusions. Earlier experimental revisions and full provenance are available in the separate research archive.
+
+## Recorded missions and browser tests
+
+The eight recorded missions use the first scheduled holdout draw. See the [experiment assignments](../manifests/evaluation/jobs.csv) and the recorded source identifiers in Architecture details for exact provenance. Comparisons share the same random draw and scenario. Each exported display history is decimated from 8,001 plant ticks at 200 Hz to about 20 Hz, retains the sample immediately before an injected fault, and reports RMSE from the original plant ticks. The final Combined mission uses its recorded navigation tape for sensor events. Other missions reconstruct acquisition and arrival timestamps from accepted sensor ticks and the configured transport delays.
+
+The exporter checks the allocation matrix, recorded full-rate metrics and sensor counts. The exported allocation matrix uses body-frame thrust directions and moments about the body origin, `[d; r × d]`, column by column. Rendering uses the proper coordinate rotation `[x, y, z] → [x, −z, y]` and attitude `Rz(yaw) Ry(pitch) Rx(roll)`. Mission force arrows represent signed produced thrust at 0.016 scene metres per newton. See the [viewer guide](../demo/README.md) for usage and model attribution.
+
+### Export recorded missions
+
+With NumPy, SciPy and the original raw MATLAB histories available, run from the repository root:
+
+```sh
+python3 -B demo/export_demo.py --scenario Transport --architecture replay
+```
+
+Omit the flags to export all eight recorded missions.
+
+### Browser regression and media capture
+
+Start the viewer in one terminal:
+
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1 --directory demo
+```
+
+In a second terminal, launch Chrome with remote debugging:
+
+```sh
+google-chrome --headless --use-angle=swiftshader --enable-unsafe-swiftshader \
+  --remote-debugging-port=9228 --user-data-dir=/tmp/auv-control-capture about:blank
+```
+
+With `websocket-client==1.8.0` available, run the browser checks from another terminal:
+
+```sh
+python3 -B demo/capture_demo.py
+python3 -B demo/capture_demo.py --presentation
+```
+
+The tests cover playback, comparisons, event timing, signed thrust vectors, mounting positions, inspection controls and narrow screens. Use `--geometry` to refresh the geometry screenshots. Use `--record` with FFmpeg installed to regenerate the mission screenshot and README GIF. These media commands write into `demo/assets/`.

@@ -1,0 +1,2 @@
+Kind,Seed,Profile,Mode,Trial,Epochs,FilterInit_ms,TapeLoad_ms,HostLaunchToBatch_ms,FirstEpoch_ms,Mean_ms,P95_ms,P99_ms,Max_ms,DeadlineMisses,MissesAfterFirst,LogicalBytes,MeanReplay_ms,MaxReplay_ms,ExactHistoryMaxDelta
+serial,8504,Matched,fast,1,4001,0.19,NaN,NaN,0.663,0.201648587853037,0.473,0.663,1.275,0,0,267494,NaN,0,0

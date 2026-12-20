@@ -1,0 +1,17 @@
+Phase,Profile,Contrast,Seed,BaselineCSV,CandidateCSV,BaselineCompleted,CandidateCompleted,BaselineFailure,CandidateFailure,CompletePair,PositionPostOnsetRMSE_m,SquaredProducedThrust_N2sRatio,CommandVariationRMS_NpsRatio
+development,Matched,E-B,8501,development/008501_Matched_B.csv,development/008501_Matched_E.csv,1,1,,,1,0.0203157634058028,1.2689672455434,0.41904061728833
+development,Matched,E-B,8502,development/008502_Matched_B.csv,development/008502_Matched_E.csv,1,1,,,1,-0.0919551706615508,1.25587366730386,0.409349793303733
+development,Matched,E-B,8503,development/008503_Matched_B.csv,development/008503_Matched_E.csv,1,1,,,1,0.0193593931093927,1.21202111886448,0.421048663944534
+development,Matched,E-B,8504,development/008504_Matched_B.csv,development/008504_Matched_E.csv,1,1,,,1,0.0354493764590067,1.1843443418626,0.416811355099606
+development,Matched,E-B,8505,development/008505_Matched_B.csv,development/008505_Matched_E.csv,1,1,,,1,0.0263572662093952,1.17566191658753,0.422599026725613
+development,Matched,E-B,8506,development/008506_Matched_B.csv,development/008506_Matched_E.csv,1,1,,,1,0.00981568548625229,1.19160551366802,0.426148712686633
+confirmation,Matched,E-B,730001,confirmation/730001_Matched_B.csv,confirmation/730001_Matched_E.csv,1,1,,,1,-0.0203647347482115,1.18840822286841,0.416627560788317
+confirmation,Matched,E-B,730004,confirmation/730004_Matched_B.csv,confirmation/730004_Matched_E.csv,1,1,,,1,0.0167449240942737,1.2126881985175,0.411632023092998
+confirmation,Matched,E-B,730007,confirmation/730007_Matched_B.csv,confirmation/730007_Matched_E.csv,1,1,,,1,0.0177651230325857,1.24726264642479,0.417145704700231
+confirmation,Matched,E-B,730010,confirmation/730010_Matched_B.csv,confirmation/730010_Matched_E.csv,1,1,,,1,-0.0187827087973568,1.22036296250703,0.423186665586768
+confirmation,Matched,E-B,730013,confirmation/730013_Matched_B.csv,confirmation/730013_Matched_E.csv,1,1,,,1,0.0428030018356371,1.2309666585819,0.421173792354813
+confirmation,Matched,E-B,730016,confirmation/730016_Matched_B.csv,confirmation/730016_Matched_E.csv,1,1,,,1,-0.0492835719641873,1.25097994760662,0.412564334188226
+confirmation,Matched,E-B,730019,confirmation/730019_Matched_B.csv,confirmation/730019_Matched_E.csv,1,1,,,1,0.0032694946654398,1.23503632233056,0.417465583607436
+confirmation,Matched,E-B,730022,confirmation/730022_Matched_B.csv,confirmation/730022_Matched_E.csv,1,1,,,1,0.005388088539815,1.24581837319561,0.406544909537815
+confirmation,Matched,E-B,730025,confirmation/730025_Matched_B.csv,confirmation/730025_Matched_E.csv,1,1,,,1,-0.022273394306079,1.27041772834781,0.424920681058236
+confirmation,Matched,E-B,730028,confirmation/730028_Matched_B.csv,confirmation/730028_Matched_E.csv,1,1,,,1,-0.0233205720036497,1.27567786688819,0.413305539632532

@@ -1,0 +1,2 @@
+TapeID,Seed,Profile,Mode,Repetition,Epochs,FilterInit_ms,FirstEpoch_ms,Mean_ms,P95_ms,P99_ms,Max_ms,DeadlineMisses,ReplayCalls,PeakLogicalBytes,ExactReferenceMatch,InitPlusFirstEpoch_ms,MaxIncludingInit_ms,DeadlineMissesIncludingInit
+eval_v1_9202_Transport_final,9202,Transport,replay,2,4001,0.208,0.292,0.530933016745814,1.159,4.273,10.317,1,1167,261328,1,0.5,10.317,1

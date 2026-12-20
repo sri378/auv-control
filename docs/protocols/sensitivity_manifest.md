@@ -1,0 +1,33 @@
+# Post-holdout exploratory sensitivity protocol
+
+This exploratory study follows the completed holdout and uses the same navigation and control architecture.
+
+## Questions and prior evidence
+
+1. How do estimation consistency and tracking change when actual white measurement-noise standard deviations differ from the frozen assumptions?
+2. How do delivery delay and the shared age gate affect admission, navigation, tracking and measured latency around the fixed 700 ms history limit?
+
+Stage C/E Transport and Combined used multichannel delay/loss, including USBL delays up to 600 ms. Their closed-loop results combine those stresses. Stage C validation already checks zero-delay equivalence, a stale event beyond a 140 ms test horizon, clock rejection, chronological reconstruction and bounded memory. Existing bias-walk covariance tests address the sampled IMU covariance equation. Neither this unit coverage nor the fixed development transport profiles supply a matched, closed-loop white-noise or 700 ms boundary sweep. Keep those results as prior evidence. [Stage C](../reports/stage_c_report.md) · [Tests](../../tests/stage_c_validation.m) · [Holdout](../reports/holdout_report.md)
+
+## Jobs and controls
+
+The 20 exploratory seeds are the consecutive integers **168420001–168420020**, disjoint from the historical ledgers and reserved 9201–9230 range. Use the existing MT19937 plant and sensor draws and identical assignments across conditions. The committed [job ledger](../../results/sensitivity/jobs.csv) lists all 340 IDs. A IDs are `A_<seed>_sd{050,100,200}`. B IDs are `B_<seed>_<four-digit delay in ms>_{arrival,replay}`. Four single-threaded MATLAB workers run groups of 85, assigned by seed. The unit of analysis is one seed within a condition or matched contrast.
+
+Both experiments use the Healthy profile, the frozen 40 s trajectory, nominal plant and actuators, the selected bounded integral controller, zero probe, nominal-health allocation and monitoring-only fault diagnosis. No injected fault, programmed blackout, truth feedback or disturbance compensation is enabled. A uses the final replay architecture in all 60 jobs. B compares the same IMU ESKF with arrival-time versus acquisition-time updates and shares the final integral controller. This navigation-only contrast uses an isolated driver copy to allow arrival-time processing through the integral-control guard. The production simulator, controller, estimator, replay and gain files stay byte-identical.
+
+- **A** changes the actual accelerometer, gyro, DVL, depth and all three USBL white-noise standard deviations by 0.5, 1 or 2. Their actual variances scale by 0.25, 1 or 4. Initial bias, random walk, initial error draw, measurement rates, assumed process noise and assumed aiding covariance are fixed. Plant-side `sensor_sim` gets the perturbed standard deviations. The transport is called with a separate nominal sensor calibration for packet covariance, and ESKF parameters come from the original controller configuration. All transport delays and extra packet-loss probabilities are zero.
+- **B** changes only USBL delay to 0, 300, 600, 700, 800, 1,000 or 1,500 ms. DVL and depth have no added delay. All nominal noise values and other controls remain fixed. Aiding beyond the simulated end is counted as undelivered, with no queue flush. The nominal 100 Hz navigation clock and 71-slot age window include the current epoch and the preceding 70. Both frozen modes call the same admission gate before branching; arrivals exactly 700 ms old are eligible and older acquisitions are rejected in both modes. This is the existing arrival implementation, with no unlimited-age comparator. The controlled 600 ms case differs from the original Transport profile, which delays additional sensors and adds independent losses.
+
+## Metrics and checks
+
+Record full-run position-estimation RMS, tracking RMSE, maximum position estimation error and tracking deviation, normalized full-state NEES, common-coordinate marginal NEES, sensor-specific NIS, central 95% chi-square coverages and one-sided 95% ellipsoid fractions. Record post-15 s tracking RMSE as a descriptive secondary metric and count >0.20 m as the original descriptive mission flag. This is not a new pass threshold. Ground truth enters scoring and sensor generation only. A matched-configuration public short check must agree exactly with the native simulator after excluding latency and additional instrumentation. Compare A=1 and B=0 replay and the zero-delay arrivals by deterministic non-timing history signatures. Post-window B runs should collapse to a shared DVL/depth-only history on each seed.
+
+Report per-sensor delivered and accepted counts, actual USBL delivery age, rejection counters, maximum replay steps, and logical memory. Check integer timestamps, age admission and endpoint counts against the 2 Hz USBL schedule. Distinguish a measurement that never reached the filter from a delivered packet rejected because of age. Report navigation nearest-rank P99, peak logical bytes and all individual >10 ms updates. These use the frozen per-epoch timer (including epoch zero, history-byte accounting and adapter; excluding prior/context setup). Parallel execution characterizes the host, not embedded deadlines.
+
+Retain every complete or failed result and per-epoch overrun sidecar. A run fails the retained numerical guards if nonfinite, max position deviation ≥10 m, or absolute pitch ≥1.2 rad in truth or estimate. Preserve failure identifiers/messages and known epochs. Recover infrastructure interruptions only under the same ID and settings. No tuning or additional conditions.
+
+## Inference
+
+Publish absolute means, medians, extrema with IDs and sample counts. For A report within-seed differences of each nonnominal condition from 1.0. For B report replay minus arrival at each delay, and within-mode differences from zero delay for all nonzero levels. Retain 20 planned pairs per contrast. Use complete finite pairs and list excluded seeds, without finite imputation. For each metric, draw 50,000 replacement samples of the paired seed means with Python `random.Random`, seeded by the first 16 hexadecimal digits of SHA-256 of `sensitivity-v1|<experiment>|<contrast>|<metric>`. Seed order is ascending. Take zero-based sorted indices 1249 and 48749. Report counts and scheduled denominator for failures and flags. The intervals are exploratory, without pooled profiles, multiplicity-adjusted claims or independent interpretation of repeated seeds.
+
+Interpret results only for these noise and USBL timing conditions and this simulated trajectory. The analysis cannot establish hardware noise calibration, fault tolerance with covariance mismatch, or embedded hard-real-time performance.

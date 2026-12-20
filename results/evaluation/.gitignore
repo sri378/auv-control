@@ -1,0 +1,6 @@
+# Full histories and untimed reference binaries remain local, indexed by SHA-256.
+/raw/
+/serial/*_reference.mat
+/execution/parallel.lock
+/serial/.serial.lock
+/tooling/__pycache__/

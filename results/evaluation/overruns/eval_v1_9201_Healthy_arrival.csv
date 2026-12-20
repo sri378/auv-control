@@ -1,0 +1,6 @@
+ID,Time_s,NavigationTime_ms
+eval_v1_9201_Healthy_arrival,0,77.758
+eval_v1_9201_Healthy_arrival,0.01,10.415
+eval_v1_9201_Healthy_arrival,0.03,10.589
+eval_v1_9201_Healthy_arrival,0.05,19.547
+eval_v1_9201_Healthy_arrival,0.1,25.268

@@ -1,0 +1,73 @@
+# Stage E · Passive compensation and tracking
+
+Stage E tests whether a bounded disturbance observer improves tracking beyond integral control without identifying the failed thruster. The original navigation estimator, acquisition-time measurement replay, actuator plant, allocator and fault detector remain the references. The regulator comparison uses identical Stage C navigation, established proportional gains, actuator constraints and fixed zero probe. Archived StageAGuarded and fixed-amplitude Stage C and D runs serve as historical references. Their reference configurations include different feedback and excitation policies and are not the causal comparison. [Stage D report](stage_d_report.md) · [Stage E comparison protocol](../protocols/stage_e_comparison_protocol.md)
+
+## Why the feasibility gate mattered
+
+The earlier matched and strongly mismatched trajectories had different tracking errors even with true-state feedback. The Stage E gate separated physical authority from navigation and integral feedback using 120 runs over six unused development draws. In the archived strong-fault example, every requested wrench in the post-onset sample was statically attainable. At the end of the next 20 ms hold, the best possible scaled wrench-error RMS was .672 from the recorded shaft state. The actual controller achieved .689. Removing only the command slew limit reduced the best error to .532. The response lag and physical shaft slew limits still applied. Thus alternate allocation can do little within one hold, while a controller can change the shaft state over several holds by changing the previous commands. The conclusion is conditional on the tested requests and actuator model. [Feasibility report](stage_e_feasibility.md) · [Authority data](../../results/stage_e/archived_authority.csv)
+
+| Profile | True-state original cascade RMSE, m | True-state integral RMSE, m | True-state integral + oracle RMSE, m | Oracle minus integral, m (95% CI) | Effort ratio | Gate |
+|---|---:|---:|---:|---|---:|---|
+| Actuator fault only | .03822 | .01603 | .00890 | −.00712 [−.00713, −.00712] | 1.001 | Below practical gain threshold |
+| Fault under strong actuator mismatch | .11246 | .03530 | .02088 | −.01442 [−.01443, −.01441] | 1.117 | Pass |
+
+The bounded offline oracle used the realized actuator wrench and the nominal healthy wrench from previously issued commands. It supplied no fault identity, fault timestamp or individual effectiveness estimate to allocation. Under strong actuator mismatch the oracle improved both the 15–20 s transient and the 25–40 s late interval from .0598 to .0387 m and .0196 to .0134 m, respectively. In fault-only runs the oracle improved the transient from .0335 to .0134 m but left the late error near .0067 m. With estimated feedback the strong-mismatch gain shrank to .00516 m (paired 95% interval .00124–.00856 m) and effort increased 16.4%. Estimated-feedback fault-only gain was .00207 m and its interval crossed zero. The healthy strong-mismatch oracle reached .01221 m versus .01650 m with true-state PI. With estimated feedback the gain was only .00091 m. These results justify testing the deployable observer for strong actuator mismatch. They leave fault-only feasibility below the predeclared .010 m threshold. [Paired oracle contrasts](../../results/stage_e/gate_pairs.csv) · Gate decision (research archive)
+
+## Matched controller design
+
+The original cascade is memoryless. The baseline adds a body-velocity integral to the existing inner proportional loop, with a two-second integral time, 0.25 s nominal allocator back-calculation and a scaled radial wrench bound of .6. The observer candidate retains that identical PI control. Both use the same nominal allocator box, physical plant, navigation and zero probe. The fixed zero probe reduces actuation effort independently of any compensation and weakens the fault detector's information. Stage D measured four missed matched isolations out of six at zero excitation. The detector's output never enters either passive controller.
+
+At 50 Hz, the observer estimates net wrench uncertainty from the difference between measured body momentum change plus nominal bias terms and the preceding interval's reconstructed healthy nominal shaft wrench. A 0.35 s exponential filter and separate .6 radial bound limit the correction. Its 90% step rise is about 0.81 s. A 0.02 m/s single-update surge correction gives an approximately 10 N direct increment at the filter input/output update, illustrating the sensitivity to replay-induced state corrections. The frozen 20 ms actuation, changing estimator histories and plant lag limit the usable bandwidth. The constrained allocator produces feasible nominal commands from the bounded request. The wrench target can lie outside instantaneous plant authority, which the deployable controller cannot know from its inputs. The offline estimation score uses true body motion after allocation and never feeds the observer state. [Derivation, units and bandwidth](stage_e_math.md) · [Controller and observer](../../src/control/stage_e_dob.m)
+
+## Development and single bandwidth correction
+
+All 144 initial runs and all 72 corrective development runs completed. The original 0.35 s observer reduced strong-actuator fault tracking error beyond PI by .01218 m (95% paired CI .00800–.01706 m), while increasing squared produced thrust by 16.9% and RMS command rate by 28.6% in that condition. The improvement was concentrated during the first five seconds after onset (.02371 m) with a smaller .00398 m late benefit. The fixed matched rate allowance was 1.20. The observed rate ratios in Healthy and FaultOnly were 1.286 and 1.291. Both failed. Fault-only mean benefit was .00206 m with a paired interval spanning zero, and neither hydrodynamic, current nor delayed-aiding profiles passed the practical threshold. Under combined uncertainty the mean reduction was .00747 m, also below the .010 m mean requirement. [Development means](../../results/stage_e/development_summary.csv) · [Development gates](../../results/stage_e/development_gates.csv)
+
+The only correction changed the filter time constant from 0.35 to two-thirds of a second. At 50 Hz it reduces the initial response to an abrupt momentum correction by approximately 47%, while increasing the 90% step time to 1.54 s. The comparison paired the two poles and integral baseline on six separate draws. The 0.35 s pole was included concurrently, preventing a seed-set difference from masquerading as a bandwidth effect. [Refinement protocol](../protocols/stage_e_refinement_protocol.md)
+
+| Corrective development measure | 0.35 s observer | 2/3 s observer | Frozen criterion | Slower decision |
+|---|---:|---:|---|---|
+| Healthy command-rate ratio, upper 95% | 1.295 | 1.147 | ≤1.20 | Pass |
+| FaultOnly command-rate ratio, upper 95% | 1.299 | 1.151 | ≤1.20 | Pass |
+| Healthy produced-effort ratio, upper 95% | 1.021 | 1.013 | ≤1.20 | Pass |
+| FaultOnly produced-effort ratio, upper 95% | 1.044 | 1.039 | ≤1.20 | Pass |
+| FaultActuator post-onset difference, m | −.00764 [−.01034, −.00525] | −.00747 [−.01039, −.00493] | Mean ≤−.010 and upper 95% <0 | Fail |
+| FaultOnly post-onset difference, m | −.00082 [−.00252, .00099] | −.00020 [−.00197, .00172] | Mean ≤−.010 and upper 95% <0 | Fail |
+
+The slower pole lowered rate cost without a clear change in tracking between the poles on these seeds. The strong-mismatch gain fell below the practical criterion for both poles in the concurrent comparison. At the slower pole it still cost 16.7% additional produced thrust in that profile. The slower branch also left a modest .00405 m mean benefit under combined uncertainty. Neither corrective difference supports general disturbance rejection. Both matched tracking upper intervals also remained within +.030 m, including Healthy and FaultOnly. The frozen fallback replicated the original .35 s observer in fresh development confirmation, while leaving the integral controller as the operational candidate if the engineering gates fail. [Corrective paired contrasts](../../results/stage_e/refinement_pairs.csv) · [Corrective gates](../../results/stage_e/refinement_gates.csv) · [Selection record](../../results/stage_e/selection.csv)
+
+## Fresh development confirmation
+
+The fixed .35 s observer and integral baseline completed all 80 cases, eight paired draws in each of five profiles. All outcomes below describe this simulated inspection trajectory. Paired intervals use the exact ordinary bootstrap distribution within each profile. A negative difference means the observer lowered tracking error.
+
+| Profile | Integral 15–40 s RMSE, m | DOB 15–40 s RMSE, m | DOB minus integral, m (95% CI) | Practical tracking improvement |
+|---|---:|---:|---|---|
+| Healthy | .04922 | .04922 | +.00000 [−.00016, +.00015] | Matched non-inferiority passes |
+| Actuator fault only | .05172 | .05062 | −.00111 [−.00411, +.00185] | Fail |
+| Fault with strong actuator mismatch | .06138 | .05500 | −.00638 [−.01045, −.00227] | Fail |
+| Current only | .05071 | .04905 | −.00166 [−.00440, +.00108] | Fail |
+| All-family combined with fault | .07215 | .06539 | −.00676 [−.00904, −.00431] | Fail |
+
+The strong-actuator and combined results show a small tracking benefit on the tested draws. They miss the predeclared .010 m mean improvement even though the intervals exclude zero. In strong actuator mismatch, the mean 15–20 s RMSE was .07390 m with PI and .06190 m with DOB. Mean 25–40 s RMSE was .05518 and .05186 m. Mean attitude tracking RMSE improved from 3.93° to 2.54°. In combined mismatch, the transient errors were .09438 and .07803 m. Small late differences accounted for less of either gain. The worst observed post-onset RMSE fell from .09836 to .08631 m, both in Combined on the same seed. These are tracking observations without confirmed individual diagnosis. Both systems latched before onset in all eight FaultActuator and all eight Combined trials. [Paired inference](../../results/stage_e/confirmation_pairs.csv) · [All individual paired tracking results](../../results/stage_e/confirmation_tracking_samples.csv) · [Diagnostic predictions](../../results/stage_e/confirmation_events.csv)
+
+| Matched confirmation criterion | Frozen upper limit | Healthy upper 95% | Healthy | FaultOnly upper 95% | FaultOnly |
+|---|---:|---:|---|---:|---|
+| 15–40 s tracking difference | +.030 m | +.00015 m | Pass | +.00185 m | Pass |
+| Squared produced-thrust ratio | 1.20 | 1.022 | Pass | 1.044 | Pass |
+| RMS command-rate ratio | 1.20 | 1.303 | Fail | 1.310 | Fail |
+
+The observed command-rate ratios were 1.283 and 1.289 for matched healthy and fault-only respectively. These pass/fail comparisons use the inherited limits on contemporaneous Stage E pairs. They leave the original Stage C acceptance results intact. In strong actuator mismatch, mean produced effort rose from 32,168 to 37,358 N²·s. Mean scaled requested-minus-applied wrench RMSE went from .717 to .721, despite the tracking gain. Neither arm hit the static command bounds in any fresh run. The low nominal allocation residual (.012 for both in the strong profile) can coexist with a large actual wrench discrepancy. The observer's correction spent about 71% of post-onset control epochs at its .6 scaled bound in that profile. Its residual-estimate RMS error relative to the separate bounded true-motion reconstruction was .026 in scaled units. That metric compares filtered estimates under the same projection and does not measure instantaneous physical disturbance error. Estimated position RMSE and normalized NEES remained similar between controllers. [Acceptance decisions](../../results/stage_e/confirmation_gates.csv) · [Tracking, effort, authority and navigation summaries](../../results/stage_e/confirmation_summary.csv)
+
+## Computation and regression
+
+All 416 Stage E cases completed. In a separate warmed serial regulator benchmark, mean execution across three repeats was 35.9 µs for PI and 40.0 µs for DOB. The DOB added about 4.1 µs per control call. The measured DOB P99 values were 56–59 µs. These microbenchmarks exclude navigation, thrust allocation and the plant. The parallel confirmation runs preserved navigation timing observations separately. Every run's navigation P99 was below 10 ms, but the integral runs recorded 41 individual late navigation calls. This is a shared-host observation with an unchanged navigation path. It cannot establish a navigation latency advantage for DOB or overturn the archived hard-deadline failures. [Raw serial timing](../../results/stage_e/serial_controller_us.csv) · [Serial timing summaries](../../results/stage_e/serial_controller_summary.csv) · [Confirmation execution metrics](../../results/stage_e/confirmation_summary.csv)
+
+The exact archived-reference test reproduced Stage D non-timing histories. New checks covered the sign and discrete step response at both observer poles, integral confinement and unwind, zero fault-health feedback and bounded output. The full Stage C suite and the Stage D causal fault detector and replay tests passed. All 30 legacy groups passed as well. An isolated timing export initially failed while formatting string column names. The failed diary remains available and the corrected export passed. Final regression (research archive) · Legacy regression (research archive) · Retained timing export failure (research archive)
+
+## Decision
+
+**Outcome C. Keep integral control with the Stage C ESKF and acquisition-time replay.** Integral action removed most of the true-feedback tracking penalty before the oracle was added. The deployable observer produced small additional improvements under strong actuator and combined mismatch, mainly in the post-onset transient. Neither tested pole delivered a practical benefit consistently while satisfying the matched control-effort and command-rate constraints. The slower pole reduced command variation but did not meet the tracking gate. The isolated fault and current-only comparisons give no evidence of a practically useful additional benefit under their prespecified criteria. This study supports a bounded passive compensation pathway in selected conditions without reliable individual labels. It does not support adopting the tested observer or activating fault-dependent allocation.
+
+Recommended project title: **Asynchronous Inertial Navigation and Integral Tracking for an Inspection AUV Under Structural Uncertainty**.
+
+The earlier mathematical configuration reads exposed a legacy reserved-seed declaration. No reserved draw was executed or reserved outcome used. Stage E stops at the evaluation boundary. [Independent audit](../verification/stage_e_audit.md) · [Reproducibility](../reproducibility.md)

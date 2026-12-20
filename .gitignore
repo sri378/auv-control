@@ -1,0 +1,30 @@
+# MATLAB
+*.asv
+*.m~
+matlab_crash_dump.*
+octave-workspace
+
+# Simulation outputs
+/results/*.mat
+/results/performance/*.mat
+/results/stage_a/*.mat
+/results/evaluation/execution/
+/results/sensitivity/logs/
+!/tests/fixtures/benchmark_logs.mat
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local files
+.DS_Store
+.env
+.env.*
+*.lic
+*.lock
+*.log
+*.pid
+/inputs/local/
+/.aws/

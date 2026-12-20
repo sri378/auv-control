@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite AUV Control."
+title: "AUV Control"
+type: software
+authors:
+  - given-names: Srinidhi
+    family-names: Dwarakanathan
+    affiliation: SRM Institute of Science and Technology
+  - name: "Project contributors"
+license: MIT

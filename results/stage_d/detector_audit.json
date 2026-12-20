@@ -1,0 +1,47 @@
+{
+  "Complete": true,
+  "ProbeRuns": 180,
+  "MechanismRuns": 234,
+  "MechanismCompleted": 234,
+  "MechanismDecisionRows": 88218,
+  "DetectorFiles": 60,
+  "DetectorRows": 120,
+  "DetectorCompleted": 120,
+  "DetectorDecisionRows": 45240,
+  "FrozenInputs": [
+    {
+      "Path": "STAGE_D_DETECTOR_PROTOCOL.md",
+      "SHA256": "7843d5c98271ab527327af3e49e8b7999c557b985ed865dd0b63143d53fdab5c"
+    },
+    {
+      "Path": "stage_d_shadow_detector.m",
+      "SHA256": "02d7523c75d38425d250e810aca281244b2e4227a417eb2980995b1e55ace509"
+    },
+    {
+      "Path": "run_stage_d_detector.m",
+      "SHA256": "bcc022aac5a18c45398df15fc18f19e779d895e4a501bc3dadf7d60a7a6b907e"
+    },
+    {
+      "Path": "stage_d_case.m",
+      "SHA256": "9ddfe9aacff1ea3e032a8f1022700c425e695279d2a570540860fe229a7b4622"
+    },
+    {
+      "Path": "results/stage_d/detector_plan.csv",
+      "SHA256": "e01dec965524f83525eb20a229db3018ba6ae2b8ceaa1cf11a2ace6d739af07b"
+    }
+  ],
+  "ExistingSummaryAudit": {
+    "Probe": {
+      "MetricCells": 522,
+      "EventCells": 84
+    },
+    "Mechanism": {
+      "MetricCells": 1549,
+      "EventCells": 102
+    }
+  },
+  "BootstrapReplicates": 20000,
+  "BootstrapSeed": 18042026,
+  "Validation": "Paired shared fields exactly equal; score/winner/gap/persistence/events independently reconstructed from every saved decision row.",
+  "Limitation": "Per-tick error, covariance, innovations, command and physical-state trajectories not retained; NEES/NIS and tracking independently aggregated from run exports only."
+}

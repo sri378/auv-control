@@ -1,0 +1,76 @@
+--- a/stage_c_replay.m
++++ b/stage_c_replay.m
+@@ -2,8 +2,8 @@
+ % Stage C navigation with bounded acquisition-time replay or arrival-time aiding.
+ % ctx = stage_c_replay('init',p,mode,maxAge_s)
+ % [ctx,s,diag] = stage_c_replay('step',ctx,packet,events,p)
+-% Optional step mode: 'lean' skips byte measurement and returns zero bytes.
+-% The 'profile' mode times sections of acquisition-time replay.
++% Optional step mode: 'lean' skips byte measurement, 'fast' also bypasses
++% event admission on empty arrivals, and 'profile' times reference sections.
+ % The default preserves the frozen algorithm and byte instrumentation.
+ % The IMU packet starts at tick zero and advances by p.period.imu. The sample
+ % at each subsequent tick drives the preceding interval. Aiding timestamps
+@@ -52,9 +52,11 @@
+ switch mode
+     case 'frozen'
+         profile = false;
++        fast = false;
+         measureBytes = true;
+-    case {'lean','profile'}
++    case {'lean','fast','profile'}
+         profile = strcmp(mode,'profile');
++        fast = strcmp(mode,'fast');
+         measureBytes = profile;
+     otherwise
+         error('stage_c_replay:StepMode','Unknown replay step mode.');
+@@ -90,11 +92,23 @@
+     info.sections(1) = toc(clock);
+     clock = tic;
+ end
+-[ctx,accepted,info] = ingest(ctx,events,oldest,info);
+-if profile, info.sections(2) = toc(clock); end
+-if ctx.replay
++if ctx.replay && fast && isempty(events)
++    if epoch == oldest
++        s = ctx.anchor;
++    else
++        previous = mod(epoch-1,ctx.capacity)+1;
++        s = ctx.post{previous};
++    end
++    if epoch > 0
++        s = stage_c_eskf('predict',s,packet.imu,ctx.interval,p);
++    end
++    ctx.post{slot} = s;
++elseif ctx.replay
++    [ctx,accepted,info] = ingest(ctx,events,oldest,info);
++    if profile, info.sections(2) = toc(clock); end
+     [ctx,s,info] = rebuild(ctx,p,epoch,oldest,accepted,info,profile);
+ else
++    [ctx,accepted,info] = ingest(ctx,events,oldest,info);
+     s = ctx.state;
+     if epoch > 0
+         s = stage_c_eskf('predict',s,packet.imu,ctx.interval,p);
+--- a/effort_timing_profile.m
++++ b/effort_timing_profile.m
+@@ -5,7 +5,7 @@
+     kind (1,1) string {mustBeMember(kind,["serial","cold"])}
+     seed (1,1) double {mustBeMember(seed,8501:8506)} = 8501
+     profile (1,1) string {mustBeMember(profile,["Matched","Transport"])} = "Transport"
+-    mode (1,1) string {mustBeMember(mode,["frozen","lean"])} = "frozen"
++    mode (1,1) string {mustBeMember(mode,["frozen","fast"])} = "frozen"
+     hostStartMs (1,1) double = NaN
+ end
+ launch_ms = 1000*posixtime(datetime('now','TimeZone','UTC'))-hostStartMs;
+@@ -24,9 +24,8 @@
+ % A complete untimed tape warms both the MATLAB code and the linear algebra.
+ tape = load_tape(root,seed,"Transport");
+ process_tape(tape,"frozen");
+-process_tape(tape,"lean");
+-process_tape(tape,"profile");
+-modes = ["frozen","lean","profile"];
++process_tape(tape,"fast");
++modes = ["frozen","lean","fast","profile"];
+ for p = ["Matched","Transport"]
+     for s = 8501:8506
+         tape = load_tape(root,s,p);

@@ -1,0 +1,264 @@
+{
+  "Mismatch": {
+    "ActuatorStrong": {
+      "AdditionalLag_s": [
+        0.052,
+        0.078,
+        0.06825,
+        0.0585,
+        0.065,
+        0.05525,
+        0.0715,
+        0.06175
+      ],
+      "DeadZone_N": 7,
+      "EndpointPreserving": true,
+      "Exponent": 1.27,
+      "NominalLag_s": 0.075
+    },
+    "AuthoritativeFactory": "mismatch_spec([HydroLevel ActuatorLevel CurrentLevel SensorLevel])",
+    "CurrentStrong": {
+      "Amplitude_mps": [
+        0.23,
+        0.1725,
+        0.069
+      ],
+      "Period_s": [
+        32,
+        43,
+        57
+      ],
+      "Phase_rad": [
+        0.35,
+        1.1,
+        -0.6
+      ]
+    },
+    "FrozenLevels": "0 or 3 only; no severity tuning",
+    "HydroStrong": {
+      "AngularLength_m": 0.4,
+      "CrossDragCoupling": 52,
+      "QuadraticDiagonalMultiplier": [
+        1.5,
+        1.35,
+        1.55,
+        1.325,
+        1.4,
+        1.45
+      ]
+    },
+    "TransportStrong": {
+      "AdditionalLossProbability": [
+        0.1,
+        0,
+        0.2
+      ],
+      "Delay_s": [
+        0.12,
+        0.08,
+        0.6
+      ],
+      "IMUSynchronous": true,
+      "IndependentLossStreamOffset": 1198237,
+      "StreamOrder": [
+        "DVL",
+        "Depth",
+        "USBL"
+      ]
+    }
+  },
+  "Scenarios": [
+    {
+      "BaselinePlantCurrent": "c.modelCurrent",
+      "Duration_s": 40,
+      "Fault": false,
+      "FaultIndex": 2,
+      "FaultLoss": 0.7,
+      "FaultTime_s": 15,
+      "LevelOrder": [
+        "Hydrodynamics",
+        "Actuator",
+        "Current",
+        "Sensors"
+      ],
+      "Levels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "PrimaryClaim": "Matched tracking non-inferiority, effort and command-rate gates",
+      "Profile": "Healthy",
+      "ProgrammedUSBLBlackout": false,
+      "SecondaryClaims": "Healthy shadow alarms, navigation, attitude, timing"
+    },
+    {
+      "BaselinePlantCurrent": "c.modelCurrent",
+      "Duration_s": 40,
+      "Fault": true,
+      "FaultIndex": 2,
+      "FaultLoss": 0.7,
+      "FaultTime_s": 15,
+      "LevelOrder": [
+        "Hydrodynamics",
+        "Actuator",
+        "Current",
+        "Sensors"
+      ],
+      "Levels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "PrimaryClaim": "Matched degraded-actuator tracking and matched engineering gates",
+      "Profile": "FaultOnly",
+      "ProgrammedUSBLBlackout": false,
+      "SecondaryClaims": "Fault-controller effect, shadow first isolation, delay, navigation"
+    },
+    {
+      "BaselinePlantCurrent": "c.modelCurrent",
+      "Duration_s": 40,
+      "Fault": false,
+      "FaultIndex": 2,
+      "FaultLoss": 0.7,
+      "FaultTime_s": 15,
+      "LevelOrder": [
+        "Hydrodynamics",
+        "Actuator",
+        "Current",
+        "Sensors"
+      ],
+      "Levels": [
+        0,
+        3,
+        0,
+        0
+      ],
+      "PrimaryClaim": "Healthy actuator uncertainty: tracking and navigation robustness",
+      "Profile": "HealthyActuator",
+      "ProgrammedUSBLBlackout": false,
+      "SecondaryClaims": "Healthy shadow alarms, effort, saturation, authority"
+    },
+    {
+      "BaselinePlantCurrent": "c.modelCurrent",
+      "Duration_s": 40,
+      "Fault": true,
+      "FaultIndex": 2,
+      "FaultLoss": 0.7,
+      "FaultTime_s": 15,
+      "LevelOrder": [
+        "Hydrodynamics",
+        "Actuator",
+        "Current",
+        "Sensors"
+      ],
+      "Levels": [
+        0,
+        3,
+        0,
+        0
+      ],
+      "PrimaryClaim": "Fault with actuator-model uncertainty: tracking and navigation robustness",
+      "Profile": "FaultActuator",
+      "ProgrammedUSBLBlackout": false,
+      "SecondaryClaims": "PI effect, shadow pre-onset/wrong isolation, effort and saturation"
+    },
+    {
+      "BaselinePlantCurrent": "c.modelCurrent",
+      "Duration_s": 40,
+      "Fault": false,
+      "FaultIndex": 2,
+      "FaultLoss": 0.7,
+      "FaultTime_s": 15,
+      "LevelOrder": [
+        "Hydrodynamics",
+        "Actuator",
+        "Current",
+        "Sensors"
+      ],
+      "Levels": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "PrimaryClaim": "Hydrodynamic uncertainty: navigation package and tracking contrasts",
+      "Profile": "Hydro",
+      "ProgrammedUSBLBlackout": false,
+      "SecondaryClaims": "Common-coordinate consistency, healthy alarms, effort"
+    },
+    {
+      "BaselinePlantCurrent": "c.modelCurrent",
+      "Duration_s": 40,
+      "Fault": false,
+      "FaultIndex": 2,
+      "FaultLoss": 0.7,
+      "FaultTime_s": 15,
+      "LevelOrder": [
+        "Hydrodynamics",
+        "Actuator",
+        "Current",
+        "Sensors"
+      ],
+      "Levels": [
+        0,
+        0,
+        3,
+        0
+      ],
+      "PrimaryClaim": "Environmental disturbance: PI tracking contrast",
+      "Profile": "Current",
+      "ProgrammedUSBLBlackout": false,
+      "SecondaryClaims": "Navigation, healthy alarms, effort and saturation"
+    },
+    {
+      "BaselinePlantCurrent": "c.modelCurrent",
+      "Duration_s": 40,
+      "Fault": false,
+      "FaultIndex": 2,
+      "FaultLoss": 0.7,
+      "FaultTime_s": 15,
+      "LevelOrder": [
+        "Hydrodynamics",
+        "Actuator",
+        "Current",
+        "Sensors"
+      ],
+      "Levels": [
+        0,
+        0,
+        0,
+        3
+      ],
+      "PrimaryClaim": "Delayed/lost aiding: replay versus arrival navigation and tracking",
+      "Profile": "Transport",
+      "ProgrammedUSBLBlackout": false,
+      "SecondaryClaims": "Physical packet counts, NIS, timing and history footprint"
+    },
+    {
+      "BaselinePlantCurrent": "c.modelCurrent",
+      "Duration_s": 40,
+      "Fault": true,
+      "FaultIndex": 2,
+      "FaultLoss": 0.7,
+      "FaultTime_s": 15,
+      "LevelOrder": [
+        "Hydrodynamics",
+        "Actuator",
+        "Current",
+        "Sensors"
+      ],
+      "Levels": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "PrimaryClaim": "Joint structural uncertainty with actuator loss: tracking and navigation",
+      "Profile": "Combined",
+      "ProgrammedUSBLBlackout": false,
+      "SecondaryClaims": "PI effect, shadow pre-onset/wrong isolation, timing, worst cases"
+    }
+  ]
+}

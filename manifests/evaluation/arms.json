@@ -1,0 +1,59 @@
+{
+  "arrival": {
+    "AdaptiveOnFault": false,
+    "Controller": "OriginalCascade",
+    "FaultAwarePrediction": false,
+    "HealthUncertainty": false,
+    "Navigation": "IMU15Arrival",
+    "Policy": "Stage C D zero-probe",
+    "Probe_N": 0,
+    "Purpose": "Navigation package comparison with model; includes required gyro adapter"
+  },
+  "final": {
+    "AdaptiveOnFault": false,
+    "BackCalculationTime_s": 0.25,
+    "Controller": "BoundedPI",
+    "DisturbanceObserver": false,
+    "FaultAwarePrediction": false,
+    "HealthUncertainty": false,
+    "IntegralTime_s": 2,
+    "Navigation": "IMU15Replay",
+    "Policy": "Selected Stage E Integral",
+    "Probe_N": 0,
+    "Purpose": "Selected architecture; controlled PI comparison with replay",
+    "ReplayHorizon_s": 0.7,
+    "ScaledIntegralBound": 0.6
+  },
+  "historical": {
+    "AdaptiveOnFault": true,
+    "Controller": "OriginalCascade",
+    "FaultAwarePrediction": true,
+    "HealthUncertainty": true,
+    "Navigation": "Dynamics18",
+    "Policy": "StageAGuarded / Stage C B",
+    "ProbeAfterLatch_N": 4,
+    "Probe_N": 20,
+    "Purpose": "Historical whole-system reference; policy differences remain explicit"
+  },
+  "model": {
+    "AdaptiveOnFault": false,
+    "Controller": "OriginalCascade",
+    "FaultAwarePrediction": false,
+    "HealthUncertainty": false,
+    "Navigation": "Dynamics18NominalWrench",
+    "Policy": "Stage C C zero-probe",
+    "Probe_N": 0,
+    "Purpose": "Nominal-wrench dynamics-driven navigation control"
+  },
+  "replay": {
+    "AdaptiveOnFault": false,
+    "Controller": "OriginalCascade",
+    "FaultAwarePrediction": false,
+    "HealthUncertainty": false,
+    "Navigation": "IMU15Replay",
+    "Policy": "Stage C E zero-probe",
+    "Probe_N": 0,
+    "Purpose": "Acquisition replay comparison with arrival",
+    "ReplayHorizon_s": 0.7
+  }
+}

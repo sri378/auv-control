@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#e8edf2">
+    <title>AUV Control</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="app.js"></script>
+</head>
+<body>
+    <header class="top">
+        <strong>AUV Control</strong>
+        <nav aria-label="View">
+            <button id="mission_mode" type="button" aria-pressed="true">Mission</button>
+            <button id="geometry_mode" type="button" aria-pressed="false">Vehicle</button>
+            <button id="how_mode" type="button" aria-pressed="false">Architecture</button>
+        </nav>
+        <span class="mode">MATLAB · 6-DOF Replay</span>
+    </header>
+    <main>
+        <div id="error" role="alert" hidden></div>
+        <section id="simulation_intro" class="simulation_intro">
+            <h1>Mission replay</h1>
+            <p class="problem">Follow a programmed descent as sensor delays, currents and thruster degradation challenge the vehicle.</p>
+            <div id="selection" class="selection">
+                <label>Scenario <select id="scenario"></select></label>
+                <label>Playback <select id="architecture"></select></label>
+                <label>Comparison <select id="comparison"></select></label>
+            </div>
+            <div class="mission_context">
+                <p id="scenario_summary"></p>
+                <details class="technical architecture_help">
+                    <summary>Architecture details</summary>
+                    <p id="architecture_summary"></p>
+                    <p id="architecture_technical"></p>
+                    <p>The final controller and Baseline runs also differ in navigation and thrust allocation. The comparison reflects these combined changes.</p>
+                    <p id="recording_details"></p>
+                    <ul id="recording_sources" class="recording_sources"></ul>
+                    <p>Reproduce the browser files with <code>python3 -B demo/export_demo.py</code> from the archived local histories. Seed selection follows the committed holdout ledger.</p>
+                </details>
+            </div>
+        </section>
+        <aside id="mission_guide" class="mission_guide" aria-label="What is happening in this mission">
+            <div><strong id="guide_title"></strong><p id="guide_text"></p></div>
+            <p id="mission">Loading recorded mission…</p>
+        </aside>
+        <section id="vehicle_intro" class="vehicle_intro" hidden>
+            <h1>Vehicle configuration</h1>
+            <p>Using four thrusters in each group lets the allocator combine forces and moments while staying within individual thrust limits. The horizontal group moves the vehicle forward and sideways and turns its nose. The vertical group changes depth and tilts the vehicle.</p>
+            <ul class="motion_key" aria-label="Six degrees of freedom">
+                <li><span aria-hidden="true">↑</span> <b>Surge</b> forward</li>
+                <li><span aria-hidden="true">→</span> <b>Sway</b> sideways</li>
+                <li><span aria-hidden="true">↓</span> <b>Heave</b> down</li>
+                <li><span aria-hidden="true">⤾</span> <b>Roll</b> tilt side to side</li>
+                <li><span aria-hidden="true">⤴</span> <b>Pitch</b> tilt nose up or down</li>
+                <li><span aria-hidden="true">↶</span> <b>Yaw</b> turn left or right</li>
+            </ul>
+            <p>The thrusters are mounted at fixed angles. They can reverse the force along those axes, but the mounts do not steer.</p>
+        </section>
+        <div class="workspace">
+            <section class="panel scene" aria-labelledby="scene_title">
+                <div class="scene_header">
+                    <h2 id="scene_title">3D trajectory</h2>
+                    <div id="legend" class="legend"><span class="reference">Reference</span><span class="actual" id="actual_label">Actual</span><span class="estimated">Estimate</span><span id="overlay_label" class="overlay" hidden></span></div>
+                </div>
+                <div class="scene_footer geometry_controls" role="group" aria-label="Vehicle viewport controls" id="geometry_controls" hidden>
+                    <label>View
+                        <select id="preset"><option value="iso">Isometric</option><option value="top">Top</option>
+                            <option value="front">Front</option><option value="side">Side</option></select>
+                    </label>
+                    <label>Layout
+                        <select id="layout"><option value="true">True layout</option>
+                            <option value="schematic">Schematic layout</option></select>
+                    </label>
+                    <label><input type="checkbox" id="pod_labels" checked> Thruster labels</label>
+                    <span id="layout_note">Thrusters at their recorded mounts.</span>
+                </div>
+                <div id="viewport" aria-label="Interactive three-dimensional AUV view"></div>
+                <div class="scene_footer" id="view_controls">
+                    <span>Drag to orbit · Scroll to zoom</span>
+                    <label><input type="checkbox" id="follow"> Follow vehicle</label>
+                    <label><input type="checkbox" id="arrows"> Thrust arrows</label>
+                </div>
+            </section>
+            <aside class="panel telemetry" aria-label="Recorded telemetry">
+                <section aria-labelledby="state_heading">
+                    <h2 id="state_heading">Vehicle state</h2>
+                    <dl class="vehicle_readout">
+                        <div><dt>Depth</dt><dd id="depth">—</dd></div>
+                        <div><dt>Roll / pitch / yaw</dt><dd id="orientation">—</dd></div>
+                        <div><dt>Forward (u)</dt><dd id="velocity_u">—</dd></div>
+                        <div><dt>Sideways (v)</dt><dd id="velocity_v">—</dd></div>
+                        <div><dt>Downward (w)</dt><dd id="velocity_w">—</dd></div>
+                    </dl>
+                </section>
+                <section aria-labelledby="thrust_heading">
+                    <h2 id="thrust_heading">Thrusters</h2>
+                    <p class="key">Produced thrust <span>│ Command</span></p>
+                    <div id="thrusters"></div>
+                </section>
+                <section aria-labelledby="events_heading">
+                    <h2 id="events_heading">Mission events</h2>
+                    <div class="event fault"><span>Actual fault</span><strong id="fault">—</strong></div>
+                    <div class="event shadow"><span id="detector_title">Fault diagnosis (monitoring only)</span><strong id="shadow">—</strong></div>
+                </section>
+            </aside>
+            <section class="panel time" aria-labelledby="tracking_heading">
+                <div class="chart_heading"><h2 id="tracking_heading">Position tracking error</h2><span id="current_error">—</span></div>
+                <details class="technical chart_note">
+                    <summary>How to read the error</summary>
+                    <p>Tracking error is the distance from the desired position to the simulated actual position. Navigation estimation error measures the distance from the estimate to the actual position.</p>
+                </details>
+                <dl id="metrics" class="metrics" aria-label="Recorded mission tracking RMSE"></dl>
+                <canvas id="chart" aria-label="Position tracking error in metres over mission time"></canvas>
+            </section>
+            <aside class="panel geometry_details" id="geometry_details" aria-labelledby="thruster_inspection" hidden>
+                <h2 id="thruster_inspection">Thruster inspector</h2>
+                <p class="hint">Point at a label or select a thruster in the view.</p>
+                <div id="thruster_detail">
+                    <h3 id="thruster_name">T1</h3>
+                    <dl>
+                        <div><dt>Mount · x / y / z (m)</dt><dd id="thruster_mount"></dd></div>
+                        <div><dt>Positive force direction</dt><dd id="thruster_direction"></dd></div>
+                        <div><dt>Mount angles</dt><dd id="thruster_angles"></dd></div>
+                    </dl>
+                </div>
+                <div class="axis_guide">
+                    <h3>Reading the axes</h3>
+                    <p><strong>Body axes</strong> move with the vehicle. +x points toward the nose, +y toward its right side (starboard), and +z toward its underside.</p>
+                    <p><strong>NED</strong> is fixed to the mission area. North and East are map directions. Down is positive depth, so larger values are deeper.</p>
+                </div>
+            </aside>
+            <section class="panel geometry_table" aria-labelledby="configuration_heading" hidden>
+                <h2 id="configuration_heading">Thruster configuration</h2>
+                <p>Mounts are measured from the body origin. Arrows in the view show positive thrust directions.</p>
+                <div class="table_scroll">
+                    <table>
+                        <thead><tr><th scope="col">ID</th><th scope="col">Position (m)</th><th scope="col">Unit direction</th><th scope="col">Azimuth / depression</th><th scope="col">Group</th></tr></thead>
+                        <tbody id="geometry_rows"></tbody>
+                    </table>
+                </div>
+                <p>T1–T4 contribute surge, sway and yaw. T5–T8 contribute heave, roll and pitch. A negative thrust reverses the force along its fixed mounting axis. The thrusters do not steer mechanically.</p>
+            </section>
+        </div>
+        <div class="playback_strip" id="playback_strip" aria-label="Playback controls">
+                <div class="controls">
+                    <button id="play" type="button" disabled>Play mission</button>
+                    <button id="restart" type="button" disabled>Restart</button>
+                    <label class="speed">Speed <select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+                    <div class="scrubber">
+                        <div id="markers" class="markers" aria-label="Recorded event markers"></div>
+                        <input id="scrub" type="range" min="0" max="40" step="0.005" value="0" aria-label="Mission time in seconds" disabled>
+                    </div>
+                    <output id="clock" for="scrub">0.00 / 40.00 s</output>
+                </div>
+                <div id="event_key" class="event_key" aria-label="Events in the recording" hidden></div>
+        </div>
+        <section id="how_view" class="how_view" hidden>
+            <h1>Architecture</h1>
+            <p>Underwater, position fixes are intermittent and can arrive after the vehicle has moved. The robot must estimate its motion between fixes, then steer using that estimate. Select a step to trace the loop.</p>
+            <ol id="loop_steps" class="loop_steps"></ol>
+            <section id="component" class="component" aria-live="polite">
+                <h2 id="component_title"></h2><p id="component_text"></p>
+            </section>
+            <section class="findings">
+                <h2>What the studies found</h2>
+                <h3>Preregistered holdout · 30 matched seeds per condition</h3>
+                <p>Under combined disturbances, mean post-fault tracking RMSE was <strong>0.0777 m</strong> for the final controller and <strong>0.2753 m</strong> for Baseline. Navigation, control and allocation all differed.</p>
+                <p>With delayed and lost aiding alone, the otherwise matched replay arm reduced mean 15–40 s tracking RMSE from <strong>0.2885 to 0.0619 m</strong> relative to arrival-time fusion.</p>
+                <p>Under actuator mismatch with a fault, the final detector produced false alarms before fault onset in <strong>30 of 30</strong> runs. Desktop MATLAB recorded <strong>11</strong> navigation updates above the <strong>10 ms</strong> threshold across four final-system runs.</p>
+                <h3>Separate post-holdout sensitivity study · 20 matched seeds</h3>
+                <p>Doubling actual sensor-noise standard deviations while keeping the filter settings fixed raised normalized NEES from <strong>1.032 to 2.993</strong>. Values near one indicate better agreement between estimation error and the stated uncertainty.</p>
+                <p>Both modes admitted USBL fixes at exactly <strong>700 ms</strong> and rejected fixes older than the configured boundary. In the controlled sweep, fusing 700 ms-old fixes as current produced <strong>0.320 m</strong> full-mission tracking RMSE, worse than the <strong>0.263 m</strong> observed when all USBL fixes were rejected at 800 ms. Replay at 700 ms achieved <strong>0.080 m</strong>.</p>
+                <p>These studies used simulation. They do not establish hardware performance, real-time execution on a vehicle or reliable identification of the failing thruster.</p>
+                <details class="technical"><summary>Evidence and methods</summary><p>See HOLDOUT_REPORT.md and the evaluation tables at 3c1f4a6, and SENSITIVITY_REPORT.md and the sensitivity tables at f0bc95e in the repository. The sensitivity study is separate from the preregistered holdout.</p></details>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

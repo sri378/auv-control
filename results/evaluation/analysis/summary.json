@@ -1,0 +1,22 @@
+{
+  "PlannedRuns": 1200,
+  "RunStatus": {
+    "Complete": 1200,
+    "Failed": 0,
+    "Missing": 0,
+    "Invalid": 0
+  },
+  "ExtraLedgerFindings": 0,
+  "RunIDReconciliationPassed": true,
+  "SidecarIssues": 0,
+  "NavigationOverruns": 30,
+  "MatchedGateComponentsPassed": 6,
+  "MatchedGateComponentsPlanned": 6,
+  "AllMatchedGatesPassed": true,
+  "NegativeControls": {
+    "Equal": 180
+  },
+  "PlannedProfileLevelContrasts": 32,
+  "PlannedMatchedPairs": 960,
+  "SeedClusters": 30
+}

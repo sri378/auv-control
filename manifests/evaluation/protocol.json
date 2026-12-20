@@ -1,0 +1,258 @@
+{
+  "Accounting": {
+    "ActualExecutions": 1200,
+    "ActualOutputs": 1200,
+    "JobsPerShard": 300,
+    "NegativeControlScope": "Arrival and replay are expected to have equivalent non-timing histories without added delay; retain both physical runs for distinct measured runtime/history footprint and failure observations. No output aliases and no copied timing or memory fields.",
+    "NetAdditionalExecutions": 840,
+    "OriginalSupersededExecutions": 360,
+    "PlannedMatchedPairs": 960,
+    "ProfileLevelContrasts": 32,
+    "SeedClusters": 30,
+    "SeedProfileBlocks": 240,
+    "Shards": 4,
+    "ZeroDelayArrivalNegativeControls": 180,
+    "ZeroDelayProfiles": [
+      "Healthy",
+      "FaultOnly",
+      "HealthyActuator",
+      "FaultActuator",
+      "Hydro",
+      "Current"
+    ]
+  },
+  "AdditionalSimulationSeeds": [],
+  "ArmOrder": [
+    "historical",
+    "model",
+    "arrival",
+    "replay",
+    "final"
+  ],
+  "Contrasts": [
+    {
+      "Candidate": "arrival",
+      "ID": "arrival-model",
+      "Reference": "model",
+      "Scope": "Navigation package including necessary angular-rate adapter; not a pure filter-only effect"
+    },
+    {
+      "Candidate": "replay",
+      "ID": "replay-arrival",
+      "Reference": "arrival",
+      "Scope": "Acquisition-time replay"
+    },
+    {
+      "Candidate": "final",
+      "ID": "final-replay",
+      "Reference": "replay",
+      "Scope": "Bounded integral controller"
+    },
+    {
+      "Candidate": "final",
+      "ID": "final-historical",
+      "Reference": "historical",
+      "Scope": "Whole-system comparison; cannot be attributed exclusively to navigation"
+    }
+  ],
+  "Design": "30 seed clusters x 8 profiles x 5 configurations",
+  "EngineeringGates": {
+    "BenefitScreen": {
+      "Candidate": "final",
+      "DifferenceUpperCI_m": 0,
+      "FaultProfiles": [
+        "FaultOnly",
+        "FaultActuator",
+        "Combined"
+      ],
+      "MinimumMeanReduction_m": 0.01,
+      "Reference": "replay",
+      "Scope": "Inherited practical-effect screen, not a safety criterion"
+    },
+    "Candidate": "final",
+    "CommandRateRatioUpperCI": 1.2,
+    "HistoryBudgetBytes": 2097152,
+    "MissionTrackingFlag_m": 0.2,
+    "NavigationP99_ms": 10,
+    "NavigationZeroOverrunsRequiredForObservedDeadlineFeasibility": true,
+    "ProducedSquaredThrustRatioUpperCI": 1.2,
+    "Profiles": [
+      "Healthy",
+      "FaultOnly"
+    ],
+    "Reference": "historical",
+    "Scope": "Engineering screens inherited from Stage C/E; transport/structural profiles reported without post-hoc relaxation",
+    "TrackingUpperCI_m": 0.03
+  },
+  "ExecutionAuthorized": false,
+  "ExpectedFailedRowsRetained": true,
+  "ExpectedSimulationRecords": 1200,
+  "FailureHandling": {
+    "Continuous": "Complete finite matched pairs only, with valid denominators and exclusions listed; no finite imputation",
+    "Events": "Report completed-case Wilson intervals and scheduled denominator conservative bounds with all unknowns counted both ways",
+    "Instability": "Existing nonfinite / maximum position deviation >=10m / absolute true or estimated pitch >=1.2rad guards; preserve identifier, error and first failure epoch if available",
+    "Missing": "Missing is not healthy/no-fault/no-alarm; block final complete-dataset claim",
+    "PrimaryPass": "Requires all 30 planned finite complete pairs for each matched gate and zero numerical failures in that tested cell",
+    "RequiredLedgerReconciliation": true,
+    "Retry": "No numerical retries or replacement seeds; infrastructure-only recovery under identical source/config/seed keeps every attempt and uses first valid deterministic result"
+  },
+  "Intervals": {
+    "CellSeed": "int(first 16 hex characters of sha256('evaluation-v1|'+profile+'|'+contrast+'|'+metric),16)",
+    "Confidence": 0.95,
+    "Events": "Wilson 95% per cell; paired bootstrap for event differences",
+    "Generator": "Python random.Random (MT19937)",
+    "Mean": "Arithmetic mean of within-seed differences; engineering ratios are arithmetic means of within-seed ratios",
+    "Multiplicity": "Profile-specific exploratory intervals; no familywise superiority claim across profiles; all matched gates must pass as a conjunction",
+    "PercentileIndicesZeroBased": [
+      1249,
+      48749
+    ],
+    "RepeatedProfiles": "Never count scenario rows or time samples as independent; any cross-profile descriptive analysis resamples all profiles of a seed together",
+    "Repetitions": 50000,
+    "Unit": "Whole paired random seed within profile"
+  },
+  "PrimaryMetrics": [
+    "PositionPostOnsetRMSE_m",
+    "PositionErrorRMS",
+    "NormalizedNEESDistanceFromOne"
+  ],
+  "Recording": {
+    "Approval": "Separate explicit approval is mandatory after manifest commit and source pin; no generation or verification mode executes MATLAB",
+    "RawReplayTapes": "Retain acquisition/arrival IDs and timestamps, first-admission innovations and relevant state/covariance/error records for audit; truth only in evaluator logs",
+    "RunRows": "One atomic CSV per ID; failures retained",
+    "Sidecars": "Every navigation deadline overrun and any failure epoch; keep raw diagnostic decisions where recorded"
+  },
+  "RequiredTag": "final-candidate-v1",
+  "ReservedSeeds": [
+    9201,
+    9202,
+    9203,
+    9204,
+    9205,
+    9206,
+    9207,
+    9208,
+    9209,
+    9210,
+    9211,
+    9212,
+    9213,
+    9214,
+    9215,
+    9216,
+    9217,
+    9218,
+    9219,
+    9220,
+    9221,
+    9222,
+    9223,
+    9224,
+    9225,
+    9226,
+    9227,
+    9228,
+    9229,
+    9230
+  ],
+  "ResourceEstimate": {
+    "Anchor": "Completed Stage E development, 144 missions; descriptive planning only",
+    "Dependencies": "Base MATLAB plus Python standard library preparation; no paid toolbox or dependency changes",
+    "ExecutionModel": "Four independent single-computation-thread MATLAB processes; not MPI",
+    "Limitations": "No RAM capacity or embedded/host real-time guarantee; observed maximum is not an upper bound",
+    "MaximumMissionRuntime_s": 9.656498,
+    "MeanMissionRuntime_s": 5.957522305555556,
+    "MedianMissionRuntime_s": 5.79825,
+    "NaiveFourProcessWallMinutesAtMean": 29.787611527777777,
+    "NaiveFourProcessWallMinutesAtObservedMaximum": 48.28248999999999,
+    "Overhead": "Add MATLAB startup, storage, hashing, raw logs, audits and optional serialized tape replay; different arm mix and shared load can change runtime",
+    "SourceTable": "results/stage_e/development_summary.csv",
+    "SourceTableSHA256": "79d9cccdade39fc63225c0905b8fa9914d1eba0d0c9b8ce2353458c8a5c6c4f1"
+  },
+  "ScenarioOrder": [
+    "Healthy",
+    "FaultOnly",
+    "HealthyActuator",
+    "FaultActuator",
+    "Hydro",
+    "Current",
+    "Transport",
+    "Combined"
+  ],
+  "SecondaryMetrics": [
+    "PositionRMSE_m",
+    "EstPositionRMSE_m",
+    "AttitudeRMSE_deg",
+    "AttitudeErrorRMS",
+    "VelocityErrorRMS",
+    "NormalizedNEES",
+    "NEES95",
+    "NEESEllipsoid95",
+    "PositionNEES",
+    "VelocityNEES",
+    "AttitudeNEES",
+    "PositionNEES95",
+    "VelocityNEES95",
+    "AttitudeNEES95",
+    "PositionEllipsoid95",
+    "VelocityEllipsoid95",
+    "AttitudeEllipsoid95",
+    "DVLNIS",
+    "DepthNIS",
+    "USBLNIS",
+    "DVLNIS95",
+    "DepthNIS95",
+    "USBLNIS95",
+    "DVLEllipsoid95",
+    "DepthEllipsoid95",
+    "USBLEllipsoid95",
+    "DVLPackets",
+    "DepthPackets",
+    "USBLPackets",
+    "SquaredProducedThrust_N2s",
+    "SquaredCommand_N2s",
+    "CommandVariationRMS_Nps",
+    "Saturated_pct",
+    "MaximumDeviation_m",
+    "NormalizedWrenchRMSE",
+    "MeanTime_ms",
+    "P95Time_ms",
+    "P99Time_ms",
+    "MaxTime_ms",
+    "DeadlineMisses",
+    "PeakBufferBytes",
+    "Runtime_s",
+    "HealthyAlarm",
+    "PreOnsetLatch",
+    "CorrectIsolation",
+    "WrongIsolation",
+    "MissedIsolation",
+    "UnresolvedCandidate",
+    "CorrectDelay_s"
+  ],
+  "SeedDisclosure": "Earlier configuration reads incidentally exposed legacy reserved-seed declarations; no reserved draw was executed or holdout outcome used. Current seed assignment is explicitly authorized for preregistration only.",
+  "Timing": {
+    "Confirmation": "After execution approval, replay final-arm packet tapes for reserved draws 9201,9202,9203 from Healthy,Transport,Combined; no new stochastic simulation and no new seeds",
+    "Controller": "Separate 50Hz controller-stack timing; regulator timer excludes allocator unless separately instrumented and labeled",
+    "Memory": "Logical replay-history allocation including instrumented byte lookup; not process RSS",
+    "Order": "Arrival then replay in repetition 1; reverse in repetition 2; reverse the initial method order on middle seed9202",
+    "ParallelRuns": "Shared-host characterization only; no embedded or hard-real-time claim",
+    "Primary": "Per-run existing instrumented host MATLAB navigation latency at 100Hz; report mean/P95/P99/max and every >10ms epoch",
+    "Quantile": "Nearest rank ceil(p*N), including initialization in primary summary",
+    "Repetitions": 2,
+    "SerialMethods": [
+      "IMU15Arrival",
+      "IMU15Replay"
+    ],
+    "SerialScope": "Same recorded packet history, same 15-state ESKF and initial prior, two timing modes only; excludes model/historical and does not compare closed-loop trajectories",
+    "TapeContents": [
+      "Frozen navigation calibration and dt/IMU stride",
+      "Initial belief state and covariance",
+      ".70s history horizon",
+      "Every IMU epoch including zero, packet tick/time and measured IMU",
+      "Delivered aiding values/covariances/physical IDs/acquisition and arrival ticks/times",
+      "Untimed per-mode state/covariance/innovation/counter reference for exact timed-repeat verification"
+    ],
+    "Warmup": "One untimed traversal per method per recorded tape; no simulated warmup mission"
+  }
+}

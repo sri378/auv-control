@@ -31,9 +31,9 @@ Mean position tracking RMSE remained below 8 cm across all eight final evaluatio
 
 | Comparison | Before | After |
 |---|---:|---:|
-| Delayed measurements — acquisition-time replay | 28.85 cm | 6.19 cm |
-| Fault with actuator mismatch — integral control | 12.94 cm | 6.83 cm |
-| Combined uncertainty — complete system comparison | 27.53 cm | 7.77 cm |
+| Delayed measurements: acquisition-time replay | 28.85 cm | 6.19 cm |
+| Fault with actuator mismatch: integral control | 12.94 cm | 6.83 cm |
+| Combined uncertainty: complete system comparison | 27.53 cm | 7.77 cm |
 
 The replay and integral-control comparisons isolate individual design changes. The combined comparison evaluates the complete earlier and final architectures.
 

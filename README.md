@@ -117,7 +117,6 @@ auv-control/
 ## Author
 
 Srinidhi Dwarakanathan
-SRM Institute of Science and Technology
 
 [Citation and contributor attribution](CITATION.cff)
 

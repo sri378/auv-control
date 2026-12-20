@@ -1,4 +1,4 @@
-# Stage D joint actuator and disturbance identifiability
+# Joint actuator and disturbance identifiability
 
 ## Measurement experiment
 

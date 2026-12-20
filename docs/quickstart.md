@@ -1,6 +1,6 @@
 # AUV Control quickstart
 
-The simulator models an underwater vehicle following a 40-second helical descent. Sensors provide noisy readings of motion, depth and position. The navigation filter estimates where the vehicle is, the controller compares that estimate with the reference, and the allocator distributes the requested forces and moments across eight thrusters. Those forces move the simulated vehicle, closing the loop. The final system processes delayed aiding at its acquisition time and uses bounded integral action to reduce persistent tracking error. [Architecture](operational_architecture.md)
+The simulator models an underwater vehicle following a 40-second helical descent. Sensors provide noisy readings of motion, depth and position. The navigation filter estimates where the vehicle is, the controller compares that estimate with the reference, and the allocator distributes the requested forces and moments across eight thrusters. Those forces move the simulated vehicle, closing the loop. The final system processes delayed aiding at its acquisition time and uses bounded integral action to reduce persistent tracking error. [Feedback control architecture](operational_architecture.md)
 
 ## Replay a saved mission
 

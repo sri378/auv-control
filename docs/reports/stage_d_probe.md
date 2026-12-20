@@ -1,10 +1,10 @@
-# Stage D D1: probe amplitude, effort and diagnostic information
+# Probe amplitude, thrust effort and diagnostic information
 
 Reducing the fixed probe from 20 to 12 N removes most of the matched excess thrust cost and retains matched isolation on these six development draws. It also introduces one wrong isolation under transport mismatch. Removing the probe saves more effort but produces four matched misses and two transport misses. All three amplitudes retain the healthy-actuator false alarms and actuator false alarms before fault onset. These data support an effort/information tradeoff and further diagnostic work, not a generally qualified replacement policy.
 
-The source is the 180 completed, unique seed/profile/policy rows in [results/effort_timing/runs](../../results/effort_timing/runs), reconciled in [probe_runs.csv](../../results/stage_d/probe_runs.csv). D1 uses 90 rows: seeds 8501–8506 × five profiles × Fixed20/Fixed12/Fixed0. The other 90 recovered LatchTaper/Effort20/Effort12 rows remain available as ancillary, previously authorized experiments; they do not enter this recommendation or the D1 matched gate calculation. No new simulation or reserved/confirmation data are used here.
+The source is the 180 completed, unique seed/profile/policy rows in [results/effort_timing/runs](../../results/effort_timing/runs), reconciled in [probe_runs.csv](../../results/stage_d/probe_runs.csv). D1 uses 90 rows: seeds 8501–8506 × five profiles × Fixed20/Fixed12/Fixed0. The other 90 recovered LatchTaper/Effort20/Effort12 rows remain available as ancillary, previously authorized experiments; they do not enter this recommendation or the D1 matched-criteria calculation. No new simulation or reserved/confirmation data are used here.
 
-All three D1 policies use Stage C E navigation, unit-health allocation and monitoring-only fault diagnosis, with the same controller and allocator objective; their fixed probe amplitude changes. Thus an incorrect label cannot itself alter allocation in this experiment. Seeds, rather than time samples or profiles, are the paired resampling unit. Intervals below come from the coordinator's [analysis script](../../experiments/stage_d/stage_d_analysis.py): 6,000 whole-seed bootstrap resamples, fixed random seed 4975757, percentile 95% intervals. These are exploratory, unadjusted intervals on six reused draws. HealthyActuator and Actuator share their pre-fault histories and cannot be pooled into twelve independent false-alarm trials. Archived Stage C data enter only the matched gates below.
+All three D1 policies use acquisition-time replay navigation, unit-health allocation and monitoring-only fault diagnosis, with the same controller and allocator objective; their fixed probe amplitude changes. Thus an incorrect label cannot itself alter allocation in this experiment. Seeds, rather than time samples or profiles, are the paired resampling unit. Intervals below come from the coordinator's [analysis script](../../experiments/stage_d/stage_d_analysis.py): 6,000 whole-seed bootstrap resamples, fixed random seed 4975757, percentile 95% intervals. These are exploratory, unadjusted intervals on six reused draws. HealthyActuator and Actuator share their pre-fault histories and cannot be pooled into twelve independent false-alarm trials. Archived navigation-comparison data enter only the matched criteria below.
 
 ## Cost and tracking
 
@@ -48,14 +48,14 @@ The fraction of eligible IMU epochs satisfying the nominal minimum-singular-valu
 
 With six independent seed draws, 0/6 events still has a Wilson 95% upper bound of .390, and 6/6 has a lower bound of .610. The complete outcomes and Wilson intervals are in [probe_events.csv](../../results/stage_d/probe_events.csv); these small cells do not establish population-level equivalence or safety.
 
-## Matched Stage C gates
+## Matched tracking and actuator-effort criteria
 
-The only archived Stage C comparison here pairs each matched D1 row with the same-seed frozen StageAGuarded B row in `results/stage_c/development`. The [protocol](../protocols/stage_c_protocol.md) requires the upper paired 95% limit of tracking E−B to stay below +.03 m and each effort/rate ratio below 1.20. These are architecture-plus-probe comparisons to B, unlike the probe-only contrasts above.
+The corresponding archived navigation comparison pairs each matched D1 row with the same-seed StageAGuarded reference row (configuration B) in `results/stage_c/development`. The [protocol](../protocols/stage_c_protocol.md) requires the upper paired 95% limit of tracking E−B to stay below +.03 m and each effort/rate ratio below 1.20. These are architecture-plus-probe comparisons to B, unlike the probe-only contrasts above.
 
-| Policy | Tracking difference mean [95% CI], m | Produced-thrust ratio mean [95% CI] | Command-rate ratio mean [95% CI] | All three gates |
+| Policy | Tracking difference mean [95% CI], m | Produced-thrust ratio mean [95% CI] | Command-rate ratio mean [95% CI] | All three criteria |
 |---|---:|---:|---:|---|
 | Fixed20 | +.00322 [−.03656, +.02714] | 1.2147 [1.1870, 1.2444] | .4192 [.4148, .4230] | Fail effort |
 | Fixed12 | +.00317 [−.03661, +.02707] | .7964 [.7816, .8121] | .3063 [.3006, .3108] | Pass |
 | Fixed0 | +.00312 [−.03665, +.02700] | .5602 [.5511, .5699] | .2182 [.2098, .2243] | Pass |
 
-Ratios are means of six within-seed ratios, not ratios of subgroup means. Passing these matched gates does not incorporate isolation correctness. Fixed0 demonstrates that distinction directly: the gates pass despite four matched misses. Fixed12 is a useful candidate amplitude for subsequent research because it retains matched diagnosis at much lower effort, but its transport error and unchanged healthy-actuator false alarms prevent a broad replacement claim. No new thresholds, allocator weight or confirmation selection is justified by this report.
+Ratios are means of six within-seed ratios, not ratios of subgroup means. Passing these matched criteria does not incorporate isolation correctness. Fixed0 demonstrates that distinction directly: the criteria are met despite four matched misses. Fixed12 is a useful candidate amplitude for subsequent research because it retains matched diagnosis at much lower effort, but its transport error and unchanged healthy-actuator false alarms prevent a broad replacement claim. No new thresholds, allocator weight or confirmation selection is justified by this report.

@@ -1,4 +1,4 @@
-# Stage A · Thruster fault identifiability and isolation
+# Thruster fault identifiability and isolation
 
 ## Seed 177 root cause
 
@@ -69,7 +69,7 @@ The first matched comparison used seeds 8301–8330. The second used 8361–8390
 
 ## Results and recommendation
 
-**Preserve and recommend `StageAGuarded` for the next approval gate.** It requires three consecutive qualifying decisions and a minimum fitted loss of 0.23. Its other parameters are V6's. The persistence-only change fixed seed 177 and reduced V6's wrong isolations from 7/60 to 5/60 on the first independent batch, without turning any previously correct decision into a miss or wrong isolation. The second batch is the comparison used to select the guard.
+**Preserve and recommend `StageAGuarded` for the subsequent robustness comparison.** It requires three consecutive qualifying decisions and a minimum fitted loss of 0.23. Its other parameters are V6's. The persistence-only change fixed seed 177 and reduced V6's wrong isolations from 7/60 to 5/60 on the first independent batch, without turning any previously correct decision into a miss or wrong isolation. The second batch is the comparison used to select the guard.
 
 | Development batch and version | Correct isolation | Wrong isolation | Missed detection | False alarms, healthy / faulted | Failed runs |
 |---|---:|---:|---:|---:|---:|
@@ -97,7 +97,7 @@ The guard corrected four V6 decisions and two persistence-only decisions on the 
 
 The paired guard-minus-V6 mean tracking change was −0.00116 m (95% seed-bootstrap interval [−0.00383, +0.00114] m). The mean detection delay increased by 0.23 s [0.16, 0.31], and by 0.075 s [0.033, 0.135] versus persistence alone. Mean NEES changed by −6.16 [−18.65, +4.18] relative to V6 and remained elevated relative to the ideal mean of 18. The guarded detector cost approximately 1% more squared produced thrust than V6 on the compared faulted runs. Healthy runs were identical across configurations in both cohorts. The selection is based on fewer wrong latches across matched development histories and the cost of applying the wrong effectiveness estimate. It carries a measured latency trade-off and uncertainty about the underlying rates.
 
-The full MATLAB regression suite verified the frozen V6 reproduction, persistence-only correction and a fresh-development failure corrected by the loss guard. The Stage A simulation record comprises all 450 evaluation runs from the two development batches. The holdout seeds 9201–9230 were unused. No new mismatch plant or final evaluation was run.
+The full MATLAB regression suite verified the frozen V6 reproduction, persistence-only correction and a fresh-development failure corrected by the loss guard. The fault-isolation study record comprises all 450 evaluation runs from the two development batches. The holdout seeds 9201–9230 were unused. No new mismatch plant or final evaluation was run.
 
 [Second-batch rows](../../results/stage_a/guard_comparison/development_runs.csv) · [Second-batch detection intervals](../../results/stage_a/guard_comparison/detection_summary.csv) · [Second-batch paired intervals](../../results/stage_a/guard_comparison/paired_summary.csv) · Regression transcript (research archive)
 

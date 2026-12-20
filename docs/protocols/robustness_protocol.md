@@ -1,4 +1,4 @@
-# Structural robustness development protocol
+# Structural mismatch comparison protocol
 
 This protocol fixes the levels, seeds and cases before running the robustness comparison. The original V1 simulator remains the reference at all-zero mismatch. The tested controllers are corrected V1 and StageAGuarded. Both use standard allocation in A and adaptive allocation in E, as defined in the original benchmark. All online parameters stay fixed across levels. The StageAGuarded nominal-wrench ablation only disables observer-derived wrench feedback to the EKF and is scored separately.
 

@@ -12,6 +12,6 @@
 | Operational diagnosis | Zero identification probe, individual fault monitoring without control feedback |
 | Experimental alternative | Disturbance observer with two tested poles |
 
-final_case constructs the selected regulator from the Stage E Integral configuration. evaluation_case constructs the planned comparisons without taking a seed or running a simulation. The final arm never selects truth feedback, realized-wrench oracle injection, the disturbance observer, health-weighted allocation, or detector-dependent probing. The underlying generic harness retains the historical flags for exact reproduction. [Architecture](operational_architecture.md) · [Stage E evidence](reports/stage_e_report.md)
+`final_case` selects the bounded integral controller and replay navigation. `evaluation_case` constructs the matched comparison configurations. The selected controller uses estimated state feedback, nominal-health allocation and zero identification excitation. The simulation also supports explicit diagnostic truth-feedback and wrench-oracle comparisons and a tested disturbance observer. [Feedback control architecture](operational_architecture.md) · [Integral control and disturbance rejection results](reports/stage_e_report.md)
 
 Use the regression suite described in [Reproducibility](reproducibility.md).

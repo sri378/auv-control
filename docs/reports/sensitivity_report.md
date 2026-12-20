@@ -1,6 +1,6 @@
 # Post-holdout sensitivity analysis
 
-The study examines two limitations of the completed inspection-AUV simulation. It varies actual sensor white noise while retaining the original filter assumptions, then sweeps controlled USBL delivery delay across the 700 ms history boundary. The candidate, holdout design, data, and engineering decisions remain frozen. [Protocol](../protocols/sensitivity_manifest.md) · [Original holdout](holdout_report.md)
+The study examines two limitations of the completed inspection-AUV simulation. It varies actual sensor white noise while retaining the original filter assumptions, then sweeps controlled USBL delivery delay across the 700 ms history boundary. The final architecture and the holdout data and conclusions remain fixed. [Protocol](../protocols/sensitivity_manifest.md) · [Original holdout](holdout_report.md)
 
 ## Design and implementation
 
@@ -8,7 +8,7 @@ The Healthy trajectory, physical plant, nominal allocation, zero probe, fault de
 
 For A, the actual accelerometer, gyroscope, DVL, depth and USBL white-noise standard deviations are scaled together. The corresponding variances scale by 0.25, 1 and 4. Initial bias and its random walk, initial state distribution, filter covariance assumptions and sensor rates are unchanged. This changes the measurements reaching both navigation and the control feedback adapter. The direction of the tracking response is an empirical closed-loop result.
 
-The separate driver is generated from the frozen simulator by guarded exact substitutions. It uses plant-side calibration for drawing the measurements, and nominal calibration for the covariance carried by the transport envelopes. It allows the frozen integral controller to run with either B navigation mode and records admission counts outside the timer. ESKF parameters still come from the nominal controller configuration. The estimator receives timestamped sensor values with their nominal covariances. No oracle or truth-based feedback is enabled. The public shortened smoke run matched the production simulator exactly after removing timing fields and the new admission counters. [Driver](../../experiments/sensitivity/sensitivity_driver.m) · Public test (research archive)
+The separate driver is generated from the evaluated simulator by guarded exact substitutions. It uses plant-side calibration for drawing the measurements, and nominal calibration for the covariance carried by the transport envelopes. It allows the frozen integral controller to run with either B navigation mode and records admission counts outside the timer. ESKF parameters still come from the nominal controller configuration. The estimator receives timestamped sensor values with their nominal covariances. No oracle or truth-based feedback is enabled. The public shortened smoke run matched the production simulator exactly after removing timing fields and the new admission counters. [Driver](../../experiments/sensitivity/sensitivity_driver.m) · Public test (research archive)
 
 In B, the only transport change is USBL delay. DVL and depth have zero added delay and no extra losses. The original Transport profile delayed multiple sensors and added losses. Aiding queued beyond the end of the 40 s mission is not flushed and is reported separately from age rejection.
 
@@ -73,4 +73,4 @@ All 25 measured navigation overruns are retained. One sample, 117,109.96 ms at 2
 
 The sensitivity analysis uses the saved individual records. [Reproduction instructions](../reproducibility.md) · [Saved outcomes](../../results/sensitivity/runs.csv)
 
-Covariance calibration depends strongly on actual noise. Replay can recover substantial navigation and tracking accuracy for the tested observations inside its age window. Absolute position tracking degrades when USBL consistently exceeds that window. These results describe the frozen simulator and fixed study settings. No parameters or operating policies were changed afterward.
+Covariance calibration depends strongly on actual noise. Replay can recover substantial navigation and tracking accuracy for the tested observations inside its age window. Absolute position tracking degrades when USBL consistently exceeds that window. These results describe the evaluated simulator and fixed study settings. No parameters or operating policies were changed afterward.

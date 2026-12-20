@@ -1,10 +1,10 @@
 # Final independent evaluation
 
-The frozen inspection AUV passed all six matched tracking, squared produced-thrust and command-variation gates against StageAGuarded in Healthy and FaultOnly. Bounded integral control passed its practical tracking screen in FaultOnly, FaultActuator and Combined. Acquisition-time replay gave the largest tracking and navigation gains when aiding was delayed. Every final run met the per-run P99 and logical history budgets, but four final runs had individual navigation deadline misses. The fault detector still produced false alarms before fault onset or in healthy runs under strong actuator mismatch.
+The final architecture met all six matched tracking, squared produced-thrust and command-rate criteria against StageAGuarded in Healthy and FaultOnly. Bounded integral control met the practical tracking-improvement criterion in FaultOnly, FaultActuator and Combined. Acquisition-time replay gave the largest tracking and navigation gains when aiding was delayed. Every final run met the per-run P99 and logical history budgets, but four final runs had individual navigation deadline misses. The fault detector still produced false alarms before fault onset or in healthy runs under strong actuator mismatch.
 
 ## Execution and analysis
 
-The final architecture was evaluated using the pre-specified independent holdout protocol. All 1,200 expected IDs completed exactly once: 30 distinct seeds, five architectures and eight scenarios, with 240 seed–scenario blocks and 960 paired contrasts across 32 scenario-level comparisons. No run failed its numerical guards and there were no missing, invalid or duplicate records. Simulations ran in MATLAB R2025b Update 4. Nine retained tapes were timed serially. [Holdout protocol](../protocols/evaluation_manifest.md) · [Actual reconciliation](../../results/evaluation/analysis/reconciliation.csv)
+The final architecture was evaluated using the pre-specified independent holdout protocol. All 1,200 expected IDs completed exactly once: 30 distinct seeds, five architectures and eight scenarios, with 240 seed–scenario blocks and 960 paired contrasts across 32 scenario-level comparisons. No run failed its numerical guards and there were no missing, invalid or duplicate records. Simulations ran in MATLAB R2025b Update 4. Nine retained tapes were timed serially. [Holdout protocol](../protocols/evaluation_manifest.md) · [Individual run coverage](../../results/evaluation/analysis/reconciliation.csv)
 
 Intervals below are the pre-specified 50,000-draw percentile intervals on same-seed pairs. Each cell has 30 complete pairs. Seeds repeat across scenarios and arms, so the study has 30 independent draws per cell. The stress comparisons are scenario-specific and exploratory. The analysis preserves individual values, finite denominators, median, extrema and worst IDs. [Paired seed values](../../results/evaluation/analysis/paired_seeds.csv) · [All contrasts](../../results/evaluation/analysis/paired_contrasts.csv) · [Absolute distributions](../../results/evaluation/analysis/arm_distributions.csv) · [Worst IDs](../../results/evaluation/analysis/worst_by_arm.csv)
 
@@ -48,7 +48,7 @@ Mean normalized NEES under HealthyActuator was 146.99 for model and 1.021 for ar
 
 Each matched component uses the upper paired 95% limit. Effort is time-integrated squared produced thrust in N²·s. Command variation is RMS command rate at 50 Hz. The two ratio estimates average within-seed final-to-historical ratios.
 
-| Scenario | Gate | Paired mean | 95% interval | Upper limit | Result |
+| Scenario | Criterion | Paired mean | 95% interval | Upper limit | Result |
 |---|---|---:|---:|---:|---|
 | Healthy | Tracking difference (m) | −.00075 | [−.00242, +.00107] | +.030 | PASS |
 | Healthy | Produced-thrust effort ratio | .4163 | [.4124, .4203] | 1.20 | PASS |
@@ -57,7 +57,7 @@ Each matched component uses the upper paired 95% limit. Effort is time-integrate
 | FaultOnly | Produced-thrust effort ratio | .5647 | [.5588, .5715] | 1.20 | PASS |
 | FaultOnly | Command-rate ratio | .2120 | [.2092, .2149] | 1.20 | PASS |
 
-Absolute mean effort was 32,761 vs. 78,661 N²·s in Healthy and 35,536 vs. 62,962 N²·s in FaultOnly, final versus historical. Corresponding command rates were 39.0 vs. 185.5 N/s and 39.1 vs. 184.4 N/s. Under FaultActuator and Combined the integral arm used more squared produced thrust than replay alone, rising from 28,894 to 31,538 N²·s and from 34,770 to 37,445 N²·s, respectively. Squared thrust is an effort proxy. These measurements establish no electrical energy result. [Matched gate table](../../results/evaluation/analysis/matched_gates.csv) · [Acceptance figure](../../figures/evaluation/02_matched_gates.pdf)
+Absolute mean effort was 32,761 vs. 78,661 N²·s in Healthy and 35,536 vs. 62,962 N²·s in FaultOnly, final versus historical. Corresponding command rates were 39.0 vs. 185.5 N/s and 39.1 vs. 184.4 N/s. Under FaultActuator and Combined the integral arm used more squared produced thrust than replay alone, rising from 28,894 to 31,538 N²·s and from 34,770 to 37,445 N²·s, respectively. Squared thrust is an effort proxy. These measurements establish no electrical energy result. [Matched acceptance criteria](../../results/evaluation/analysis/matched_gates.csv) · [Acceptance figure](../../figures/evaluation/02_matched_gates.pdf)
 
 | Criterion | Observed | Result |
 |---|---|---|
@@ -69,7 +69,7 @@ Absolute mean effort was 32,761 vs. 78,661 N²·s in Healthy and 35,536 vs. 62,9
 | Logical history ≤2 MiB | 1,200/1,200 pass; maximum 267,494 bytes | PASS |
 | No navigation update >10 ms | 30 overruns in 13 runs, including 11 in four final runs | FAIL |
 
-The worst shared-host update was 82.629 ms in `eval_v1_9201_Healthy_replay`. The worst final-arm update was 33.695 ms in `eval_v1_9201_Healthy_final`; its four runs with overruns were in Healthy, Current, Transport and Combined. The frozen primary timer starts at epoch zero and includes the navigation update, adapter and logical-byte instrumentation where applicable. Replay context and prior setup occur before the loop. The serial supplement measures that setup separately. Its P99 ranges were .353–.663 ms for arrival and .580–4.451 ms for replay. One 10.317 ms replay update occurred on Transport, seed 9202, repetition 2. Including separately measured initialization with the first epoch also flags an 11.445 ms Healthy first epoch. All 36 timed traversals exactly matched their corresponding untimed navigation reference. [All overruns](../../results/evaluation/analysis/navigation_overruns.csv) · [Navigation cost](../../figures/evaluation/05_navigation_cost.pdf) · [Serial logs and traces](../../results/evaluation/serial)
+The worst shared-host update was 82.629 ms in `eval_v1_9201_Healthy_replay`. The worst final-arm update was 33.695 ms in `eval_v1_9201_Healthy_final`; its four runs with overruns were in Healthy, Current, Transport and Combined. The primary timing measurement starts at epoch zero and includes the navigation update, adapter and logical-byte instrumentation where applicable. Replay context and prior setup occur before the loop. The serial supplement measures that setup separately. Its P99 ranges were .353–.663 ms for arrival and .580–4.451 ms for replay. One 10.317 ms replay update occurred on Transport, seed 9202, repetition 2. Including separately measured initialization with the first epoch also flags an 11.445 ms Healthy first epoch. All 36 timed traversals exactly matched their corresponding untimed navigation reference. [All overruns](../../results/evaluation/analysis/navigation_overruns.csv) · [Navigation cost](../../figures/evaluation/05_navigation_cost.pdf) · [Serial logs and traces](../../results/evaluation/serial)
 
 ## Fault monitoring without control feedback
 
@@ -77,6 +77,6 @@ The final arm had healthy false alarms of 0/30 Healthy, 30/30 HealthyActuator, 3
 
 ## Limitations
 
-This is a simulation-only result covering the prescribed T2 degradation, trajectory and illustrative plant/transport stresses. The principal remaining engineering limitations are isolated host deadline misses and poor individual isolation under actuator mismatch. The historical whole-system performance comparison cannot separate all simultaneous policy changes. Full posterior and innovation covariance verification is limited to the retained serial subset. The [independent audit](../verification/evaluation_audit.md) records the checks and their coverage.
+This is a simulation-only result covering the prescribed T2 degradation, trajectory and illustrative plant/transport stresses. The principal remaining engineering limitations are isolated host deadline misses and poor individual isolation under actuator mismatch. The historical whole-system performance comparison cannot separate all simultaneous policy changes. Full posterior and innovation covariance verification is limited to the retained serial subset. The [Independent results verification](../verification/evaluation_audit.md) records the checks and their coverage.
 
 All individual result rows, paired and aggregate tables, timing data and figures are included. Full-rate histories and untimed serial references are retained in the research archive. The configuration was fixed before holdout testing.

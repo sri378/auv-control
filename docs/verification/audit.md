@@ -1,4 +1,4 @@
-# Independent engineering audit of the fault-tolerant inspection AUV
+# Independent engineering verification of the fault-tolerant AUV comparison
 
 30 November 2026 · MATLAB R2025b Update 4 · simulation portfolio assessment
 
@@ -24,13 +24,13 @@ matlab -singleCompThread -batch "addpath('src'); setup_paths; addpath('tests'); 
 matlab -singleCompThread -batch "addpath('src'); setup_paths; run_monte_carlo"
 ```
 
-- All 20 validation groups passed, including the base-MATLAB product dependency check. Python, SciPy and an independent linear-program solver were used only for the audit.
+- All 20 validation groups passed, including the base-MATLAB product dependency check. Python, SciPy and an independent linear-program solver were used only for independent verification.
 - All five benchmark cases, 25 smoke runs, 100 primary runs and 30 secondary runs completed. Each expected case–seed combination occurs once in its batch. The smoke seeds were 101–105, the demonstration seed was 177, the primary seeds were 4201–4220 and the secondary seeds were 4301–4303. This verifies disjoint sets and retention of poor outcomes. Prior access to a seed during development cannot be reconstructed from the files.
 - I compared all regenerated run, pair, geometry and summary CSVs, excluding wall-clock runtime, using absolute and relative tolerances of 1e-9. They matched, including the archived command-slew columns whose earlier correction is documented in `docs/execution_log.md`. All numeric and logical benchmark histories apart from runtime matched the saved MAT file within absolute 1e-9 and relative 1e-10.
 - Independent array calculations started with truth, reference, commands, produced thrust, health, fault-index transitions and sensor flags. These reproduced the requested benchmark statistics within absolute 1e-10 and relative 1e-12 of the archived CSV. For NIS and NEES I also checked the underlying quadratic forms at every applicable update of fresh A–E runs using direct solves with innovation covariance and full posterior covariance. The archived MAT contains per-update statistics and marginal sigmas. The fresh runs provided the full covariance matrices needed for this second check.
 - The finite-run guard checks finite numeric fields, maximum position error below 10 m and absolute true and estimated pitch below 1.2 rad. “Zero unstable runs” means zero guard failures on these 40 s trajectories. The guard supplies no general closed-loop stability proof. The evaluator retains a row and reason on failure. See `assert_complete_log.m` and `run_monte_carlo.m`, lines 45–82.
 
-## Mathematical and physical audit
+## Mathematical and physical verification
 
 | Component and source | Independent finding |
 |---|---|
@@ -50,9 +50,9 @@ The marine-equation comparison uses the rigid and relative-fluid momenta separat
 
 ## Ground-truth and timing boundaries
 
-At startup the filter receives the reference-based mean. Only the plant receives the random state offset. At each IMU tick the harness computes actual wrench and specific force from plant truth and generates the current packet. The EKF receives the packet, an interval-average nominal wrench from past commands, and an endpoint nominal wrench. The model shaft starts from zero and integrates the same commands using unit health. Its agreement with the latent plant shaft follows from matching dynamics by construction. No plant-state argument is passed. See `simulate_case.m`, lines 5–14, 26–59 and 83–87.
+At startup the filter receives the reference-based mean. Only the plant receives the random state offset. At each IMU tick the simulation computes actual wrench and specific force from plant truth and generates the current packet. The EKF receives the packet, an interval-average nominal wrench from past commands, and an endpoint nominal wrench. The model shaft starts from zero and integrates the same commands using unit health. Its agreement with the latent plant shaft follows from matching dynamics by construction. No plant-state argument is passed. See `simulate_case.m`, lines 5–14, 26–59 and 83–87.
 
-The observer receives the current posterior estimate, that tick’s IMU sample, nominal shaft thrust, elapsed time and configuration. The controller receives the posterior and current trajectory reference. The allocator receives the requested wrench, selected health vector, previous command and current time. Scenario selection enables adaptation in E. Fault identity, onset, actual effectiveness, true biases and dropout schedule stay in the harness, sensor generation and evaluation. The full pre-generated random arrays never enter the online modules. The true-current field in the shared configuration is the interface exception identified above. No online function read it.
+The observer receives the current posterior estimate, that tick’s IMU sample, nominal shaft thrust, elapsed time and configuration. The controller receives the posterior and current trajectory reference. The allocator receives the requested wrench, selected health vector, previous command and current time. Scenario selection enables adaptation in E. Fault identity, onset, actual effectiveness, true biases and dropout schedule stay in the simulation, sensor generation and evaluation. The full pre-generated random arrays never enter the online modules. The true-current field in the shared configuration is the interface exception identified above. No online function read it.
 
 Pre-generating each sensor stream by absolute tick keeps draws aligned across dropout and feedback changes. D/E use identical plant parameters, current, initial offsets, fault, dropout and driving noise. Measurements can diverge after adaptation changes the physical trajectory. B/D/E had identical benchmark states and estimates through the detection tick. The primary delays were 1.0–2.4 s after the 15 s injection, before the 22 s dropout. Thus all three cases repeat each seed’s detection event.
 

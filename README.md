@@ -21,7 +21,7 @@ The simulation implements nonlinear six-degree-of-freedom marine craft dynamics,
 
 The reference mission is a 40-second helical descent under thruster degradation, ocean currents and uncertain vehicle dynamics.
 
-[System architecture](docs/operational_architecture.md) · [Mathematical model](docs/mathematical_model.md)
+[Feedback control architecture](docs/operational_architecture.md) · [Mathematical model](docs/mathematical_model.md)
 
 ## Results
 
@@ -105,7 +105,7 @@ auv-control/
 
 - [Technical report](docs/technical_report.pdf)
 - [Mathematical model](docs/mathematical_model.md)
-- [System architecture](docs/operational_architecture.md)
+- [Feedback control architecture](docs/operational_architecture.md)
 - [Reproducibility](docs/reproducibility.md)
 
 ## References

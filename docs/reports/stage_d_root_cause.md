@@ -1,4 +1,4 @@
-# Stage D · Why healthy actuator dynamics trigger isolation
+# Why healthy actuator dynamics trigger fault isolation
 
 ## What the detector observes
 
@@ -14,7 +14,7 @@ The detector scales each wrench axis, low-pass filters residual and columns (0.1
 
 ## Development evidence
 
-For Stage B seed 8502 under strong actuator mismatch, StageAGuarded latched T1 at 3.7 s, while the injected T2 loss began at 15 s. The winner stayed T1 across all four decisions below. Shaft error was 30.64 N RMS in eight-vector norm, force prediction error was 40.04 N RMS in three-vector norm and moment prediction error was 8.21 N·m RMS over the full pre-onset period, which includes time after the latch. The Stage A nominal-navigation-wrench ablation latched the same thruster at the same time. Strong hydrodynamics gives a distinct counterexample on 8504, with zero pre-onset shaft error and a wrong post-onset T1 isolation at 15.7 s. The actuator mechanism explains a specific failure family. [Archived mechanism decisions](../../results/robustness/mechanism_decisions.csv) · [Wrench and shaft metrics](../../results/robustness/mechanism_summary.csv)
+For structural-mismatch seed 8502 under strong actuator mismatch, StageAGuarded latched T1 at 3.7 s, while the injected T2 loss began at 15 s. The winner stayed T1 across all four decisions below. Shaft error was 30.64 N RMS in eight-vector norm, force prediction error was 40.04 N RMS in three-vector norm and moment prediction error was 8.21 N·m RMS over the full pre-onset period, which includes time after the latch. The earlier nominal-navigation-wrench ablation latched the same thruster at the same time. Strong hydrodynamics gives a distinct counterexample on 8504, with zero pre-onset shaft error and a wrong post-onset T1 isolation at 15.7 s. The actuator mechanism explains a specific failure family. [Archived mechanism decisions](../../results/robustness/mechanism_decisions.csv) · [Wrench and shaft metrics](../../results/robustness/mechanism_summary.csv)
 
 | Time (s) | Fitted T1 loss | Score | Winner gap | Minimum singular value | Streak |
 |---:|---:|---:|---:|---:|---:|
@@ -25,7 +25,7 @@ For Stage B seed 8502 under strong actuator mismatch, StageAGuarded latched T1 a
 
 Under the six existing effort/probe policies, each of the six healthy strong-actuator draws alarmed under every policy. The corresponding six faulted draws per policy all latched before onset. The pairs share their early histories. Turning off the probe reduced the mean fraction of eligible IMU epochs satisfying the nominal rank threshold from 97.5% to 12.9% on HealthyActuator, yet all six still alarmed. On matched faulted runs the same change reduced correct isolation from 6/6 to 2/6. The 12 N policy preserved matched isolation on these six draws but still produced all six false alarms before fault onset under strong actuator mismatch. Probe amplitude affects information and effort. It does not resolve this attribution failure on the tested draws. [Per-run probe results](../../results/effort_timing/runs) · [Metric definitions](../../experiments/effort_timing/effort_timing_metrics.m)
 
-## Candidate for mathematical review
+## Proposed nuisance-parameter model
 
 Use a causal bank with an explicit healthy actuator family and competing single-loss hypotheses. Fit a restricted shared nuisance model for plausible healthy command response to the same motion-derived residual available to the existing detector. Give each competing fault model the same healthy-model flexibility. Require improvement over the best healthy fit, a margin over alternative fault locations, and sufficient excitation to distinguish the loss from the nuisance response. A model that can independently absorb each channel's arbitrary gain would also absorb a persistent effectiveness loss. An unknown change time can add evidence when enough pre-change history is available. Only observed history can participate at each decision, including initialization and any scale estimation. All predicted actuator states must use command history alone. A finite bank and empirical residual tolerances give an empirical test until uncertainty coverage and separation have been established.
 

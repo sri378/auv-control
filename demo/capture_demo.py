@@ -107,7 +107,7 @@ def verify(chrome):
     assert "Actual fault · T2" in chrome.evaluate("event_key.textContent")
     assert chrome.evaluate("mission.textContent === 'Matched recorded runs'")
     assert "StageAGuarded" in chrome.evaluate("architecture_technical.textContent")
-    assert "Stage E" in chrome.evaluate("architecture_technical.textContent")
+    assert "15-state ESKF" in chrome.evaluate("architecture_technical.textContent")
     assert "eval_v1_9201_Combined_historical" in chrome.evaluate("recording_sources.textContent")
     assert "SHA-256" in chrome.evaluate("recording_sources.textContent")
     chrome.evaluate("document.querySelector('#simulation_intro details summary').click()")

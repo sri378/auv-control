@@ -1,10 +1,10 @@
-# Stage D independent statistical audit
+# Independent statistical verification of fault diagnosis
 
 The nuisance projection removes the strong-actuator healthy alarms in these ten fresh draws, but does not establish reliable isolation. It replaces ten actuator false alarms before fault onset with four correct and six wrong post-onset isolations, leaves four combined healthy alarms, and introduces one wrong isolation on the matched plant. The comparison supports a useful healthy-model direction for further work; it does not qualify this fixed-threshold comparator as a replacement.
 
-## Recovery and verification
+## Record verification
 
-The independent, standard-library analysis is [stage_d_detector_analysis.py](../../experiments/stage_d/stage_d_detector_analysis.py). Run `python3 experiments/stage_d/stage_d_detector_analysis.py` from the repository root. It reads only the authorized Stage D and effort/timing run exports and their decision CSVs. It launches no simulation and reads no reserved or confirmation results.
+The independent, standard-library analysis is [stage_d_detector_analysis.py](../../experiments/stage_d/stage_d_detector_analysis.py). Run `python3 experiments/stage_d/stage_d_detector_analysis.py` from the repository root. It reads only the actuator and effort/timing run exports and their decision CSVs. It launches no simulation and reads no reserved or confirmation results.
 
 All scheduled inputs are present, unique, and completed:
 
@@ -16,7 +16,7 @@ All scheduled inputs are present, unique, and completed:
 
 The 234 mechanism cases comprise 168 primary cases, 48 amplitude cases and 18 offline truth controls. Each fresh simulation supplies one Frozen and one Nuisance record on the same measured-command E trajectory, at a fixed 20 N probe. There are zero configuration failures in either cohort. Every saved decision trace contains 377 decisions, from 2.4 through 40.0 s at 0.1 s spacing.
 
-For every mechanism and fresh decision, the audit independently reconstructs the winning score, runner-up gap, qualification, consecutive-win count and first permanent latch from the eight exported scores/losses and minimum singular value. The gates are score ≥.15, gap ≥.07, fitted loss ≥.23, nominal minimum singular value ≥.23, and three consecutive qualifying wins. It then reconstructs healthy alarms, false alarms before fault onset, correct T2 and wrong post-onset isolations, no-latch misses, unresolved candidates and conditional delay from the first latch, with onset fixed at 15 s. Every recorded result agrees. The .7 column-RMS mask, .03 ridge, .14 s filter and 2.4 s centering window are confirmed in source; intermediate vectors needed to recompute those operations are not retained in the decision exports.
+For every mechanism and fresh decision, the verification independently reconstructs the winning score, runner-up gap, qualification, consecutive-win count and first permanent latch from the eight exported scores/losses and minimum singular value. The gates are score ≥.15, gap ≥.07, fitted loss ≥.23, nominal minimum singular value ≥.23, and three consecutive qualifying wins. It then reconstructs healthy alarms, false alarms before fault onset, correct T2 and wrong post-onset isolations, no-latch misses, unresolved candidates and conditional delay from the first latch, with onset fixed at 15 s. Every recorded result agrees. The .7 column-RMS mask, .03 ridge, .14 s filter and 2.4 s centering window are confirmed in source; intermediate vectors needed to recompute those operations are not retained in the decision exports.
 
 Every field intended to be shared by the two fresh detectors is exactly equal as a CSV string, including tracking, effort, navigation consistency, timing and nominal excitation metrics. The entire paired differences for these fields are therefore zero. This follows the monitoring-only design: the nuisance result is scored offline against the same trajectory and does not feed allocation. It is not evidence about the tracking of a closed-loop implementation using its health estimates.
 
@@ -93,9 +93,9 @@ Across fresh cases, the worst post-boundary tracking is .164416 m at seed 740102
 
 The older mechanism cohort contains substantially worse C navigation cases. Its largest tracking RMSE is .482555 m and maximum deviation .735992 m, both faulted Compound C seed 8502. Its largest normalized NEES is 181.1457 at faulted Combined C seed 8506; largest DVL NIS is 12.4885 at faulted Compound C seed 8506. These cases remain in the raw and summary exports. A fresh E-only comparison cannot be used to characterize C consistency.
 
-Per-tick physical errors, estimator covariances, innovations, commands and plant trajectories are not saved in these experiment folders. Consequently this audit independently verifies the exported per-run NEES/NIS and tracking aggregation, their pair equality and worst-case selection; it cannot independently reconstruct their underlying quadratic forms or time integrations. The probe command/produced null-space plus wrench-bearing effort identities do hold in all 180 exported rows to relative tolerance 1e−9.
+Per-tick physical errors, estimator covariances, innovations, commands and plant trajectories are not saved in these experiment folders. Consequently this verification independently verifies the exported per-run NEES/NIS and tracking aggregation, their pair equality and worst-case selection; it cannot independently reconstruct their underlying quadratic forms or time integrations. The probe command/produced null-space plus wrench-bearing effort identities do hold in all 180 exported rows to relative tolerance 1e−9.
 
-## Artifacts and frozen inputs
+## Recorded results and analysis sources
 
 Machine-readable outputs are [detector_runs.csv](../../results/stage_d/detector_runs.csv), [detector_summary.csv](../../results/stage_d/detector_summary.csv), [detector_events.csv](../../results/stage_d/detector_events.csv), [detector_pairs.csv](../../results/stage_d/detector_pairs.csv), and [detector_audit.json](../../results/stage_d/detector_audit.json). The summary retains each metric's finite denominator, minimum, maximum and worst seed, and the paired file lists the actual contributing seeds.
 

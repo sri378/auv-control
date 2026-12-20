@@ -1,18 +1,18 @@
-# Stage D replay timing
+# Acquisition-time replay timing
 
 The frozen estimator met the per-run P99 budget on every serial tape. All 24 warmed frozen runs also met the 10 ms epoch deadline. The three cold frozen runs missed the deadline 19 times. The hard deadline remains open, and target-processor latency is unmeasured.
 
 ## Measurement
 
-The inputs were 12 fixed-policy Stage C E packet tapes from six development seeds, 8501–8506, in Matched and Transport. Each tape preserves 4,001 consecutive 10 ms IMU epochs and their delivered aiding envelopes. E uses a 0.70 s history. The measurements used MATLAB R2025b with `-singleCompThread` on an AMD Ryzen 7 7435HS, Ubuntu 22.04.5. Other Stage D MATLAB jobs paused during measurement. The host was shared with the operating system, and scheduler time was not measured separately. Input tapes (research archive) · [Measurement harness](../../experiments/effort_timing/effort_timing_profile.m)
+The inputs were 12 packet tapes from replay configuration E with fixed allocation policy from six development seeds, 8501–8506, in Matched and Transport. Each tape preserves 4,001 consecutive 10 ms IMU epochs and their delivered aiding envelopes. E uses a 0.70 s history. The measurements used MATLAB R2025b with `-singleCompThread` on an AMD Ryzen 7 7435HS, Ubuntu 22.04.5. Other MATLAB simulations paused during measurement. The host was shared with the operating system, and scheduler time was not measured separately. Input tapes (research archive) · [Measurement harness](../../experiments/effort_timing/effort_timing_profile.m)
 
-The frozen method uses the replay source from the numerical reference implementation under the temporary function name `stage_c_replay_frozen`. The estimator timer covers replay and the controller state adapter, as in Stage C. Host launch, tape loading, filter initialization and the profiling harness's output logging have separate timers. The `lean` method skips the per-epoch logical size lookup. The historical `fast` trial also skipped the admission and history loop on empty arrivals. The `profile` method retains the size lookup and adds timers within replay. [Replay source](../../src/navigation/stage_c_replay.m) · [Historical trial patch](../../results/effort_timing/timing/historical_fast_trial.patch)
+The reference method uses the replay source from the numerical reference implementation under the temporary function name `stage_c_replay_frozen`. The estimator timer covers replay and the controller state adapter, as in the navigation comparison. Host launch, tape loading, filter initialization and the profiling script's output logging have separate timers. The `lean` method skips the per-epoch logical size lookup. The historical `fast` trial also skipped the admission and history loop on empty arrivals. The `profile` method retains the size lookup and adds timers within replay. [Replay source](../../src/navigation/stage_c_replay.m) · [Historical trial patch](../../results/effort_timing/timing/historical_fast_trial.patch)
 
 Cold runs used a fresh process for each frozen and fast replay on Transport seeds 8501–8503, with the method order reversed on seed 8502. The serial warm process first replayed a complete Transport tape with each of these two methods. It then ran an untimed frozen reference on each tape, followed by two timed repetitions per method, alternating forward and reverse method order. The warm checks compared the state, covariance, controller adapter output, event innovations and event counters exactly at every epoch. [Per-run timings](../../results/effort_timing/timing/timing_summary.csv) · Serial console log (research archive)
 
 ## Deadlines
 
-P99 is the empirical nearest rank within each run. The table averages those P99 values and retains the largest observed P99 and epoch time. Misses count epochs above 10 ms, including tick zero. The original engineering gates require P99 below 10 ms per run, zero epoch misses and at most 2 MiB of logical history. [Mode summaries](../../results/effort_timing/timing/timing_mode_summary.csv) · [Stage C protocol](../protocols/stage_c_protocol.md)
+P99 is the empirical nearest rank within each run. The table averages those P99 values and retains the largest observed P99 and epoch time. Misses count epochs above 10 ms, including tick zero. The pre-specified engineering criteria require P99 below 10 ms per run, zero epoch misses and at most 2 MiB of logical history. [Mode summaries](../../results/effort_timing/timing/timing_mode_summary.csv) · [Navigation comparison protocol](../protocols/stage_c_protocol.md)
 
 | Condition | Profile | Method | Runs | Mean of run P99s (ms) | Largest P99 (ms) | Max epoch (ms) | Misses |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -33,7 +33,7 @@ The largest instrumented logical buffer was 267,494 bytes, approximately 261.2 K
 
 ## Where the time goes
 
-The sectional means below use only the `profile` runs. The history column includes traversal and writes after subtracting timed propagation, aiding updates and event logging. Event logging within replay averaged 0–0.013 ms across the groups. The measurement harness's output logging after the estimator timer averaged 0.005–0.008 ms. [Section detail](../../results/effort_timing/timing/timing_sections.csv)
+The sectional means below use only the `profile` runs. The history column includes traversal and writes after subtracting timed propagation, aiding updates and event logging. Event logging within replay averaged 0–0.013 ms across the groups. The measurement script's output logging after the estimator timer averaged 0.005–0.008 ms. [Section detail](../../results/effort_timing/timing/timing_sections.csv)
 
 | Profile | Replayed steps | Epochs | Estimator (ms) | Validation and ring (ms) | Admission (ms) | Propagation (ms) | Update (ms) | History (ms) | `whos` (ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -42,7 +42,7 @@ The sectional means below use only the `profile` runs. The history column includ
 | Transport | 1–12 observed | 13,436 | 1.030 | 0.042 | 0.071 | 0.590 | 0.092 | 0.061 | 0.111 |
 | Transport | 60 | 646 | 4.662 | 0.038 | 0.068 | 3.031 | 1.018 | 0.266 | 0.140 |
 
-The 60-step USBL deliveries occupied 1.35% of the profiled Transport epochs. Propagation and previous aiding updates accounted for about 87% of the mean estimator time at those deliveries. The 0.60 s USBL delay creates this workload even with a warmed process. In Stage C's archived study, long replay also concentrated lateness under concurrent host load. The present cold results show a separate source of deadline misses before the first long replay. [Transport delay settings](../../src/configuration/mismatch_spec.m) · [Stage C timing findings](stage_c_report.md#tracking-cost-and-feasibility)
+The 60-step USBL deliveries occupied 1.35% of the profiled Transport epochs. Propagation and previous aiding updates accounted for about 87% of the mean estimator time at those deliveries. The 0.60 s USBL delay creates this workload even with a warmed process. In the navigation study, long replay also concentrated lateness under concurrent host load. The present cold results show a separate source of deadline misses before the first long replay. [Transport delay settings](../../src/configuration/mismatch_spec.m) · [Inertial navigation and replay results](stage_c_report.md#tracking-cost-and-feasibility)
 
 Turning off the `whos` lookup reduced paired warm mean times by 0.103 ms in both profiles, or 34% in Matched and 20% in Transport. It reduced warm Transport P99 by 0.136 ms on average and improved P99 in 10 of 12 repeats. The empty-arrival trial saved a further 0.018 ms in Matched and 0.021 ms in Transport on means. Its incremental P99 change was +0.008 ms in Matched and −0.013 ms in Transport, with one added warm miss. The fewer cold misses in that trial came with a higher maximum cold epoch time. [Paired timing changes](../../results/effort_timing/timing/timing_pairs.csv)
 
@@ -50,6 +50,6 @@ The delivered replay code keeps the default byte lookup and the original computa
 
 ## Verification and records
 
-The final replay passed 13 Stage C validation groups. The default, lean and profiled modes reproduced archived state, covariance, complete context and event diagnostics at three history bounds, apart from the expected timing and footprint fields. The default harness also reproduced the archived non-timing histories in all five arms, and the causal probe taper passed. The legacy suite passed 30 groups. Final Stage C and effort validation (research archive) · Legacy regression (research archive)
+The final replay passed 13 navigation validation groups. The default, lean and profiled modes reproduced archived state, covariance, complete context and event diagnostics at three history bounds, apart from the expected timing and footprint fields. The default simulation also reproduced the archived non-timing histories in all five arms, and the causal probe taper passed. The legacy suite passed 30 groups. Navigation and effort validation (research archive) · Legacy regression (research archive)
 
 The 102 raw files match `cold_*.csv.gz` and `serial_*.csv.gz` under `results/effort_timing/timing`. The losslessly compressed files preserve all 408,102 epochs. The SHA-256 inventory covers their uncompressed bytes. Per-run summaries and aggregate tables are plain CSVs. Reproduction of the historical trial uses the patch and archived replay source in a separate working copy with the captured tapes to preserve these measurements. [Raw files and tables](../../results/effort_timing/timing) · [Raw SHA-256 inventory](../reproducibility.md)

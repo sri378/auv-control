@@ -2,22 +2,22 @@ export const architectures = {
     historical: {
         label: 'Baseline',
         summary: 'Predicts motion from a vehicle model and can redistribute thrust using its detector in faulted runs.',
-        technical: 'StageAGuarded uses the 18-state dynamics-driven EKF, health-aware prediction and a diagnostic probe. Its faulted profiles use adaptive allocation.',
+        technical: 'The baseline (StageAGuarded) uses an 18-state dynamics-driven EKF, actuator-effectiveness estimates and an identification probe. Its faulted scenarios use effectiveness estimates in thrust allocation.',
     },
     final: {
         label: 'Final controller',
         summary: 'Uses motion sensors and replays late readings at their original time. Integral control corrects persistent tracking error.',
-        technical: 'The Stage E selection uses the 15-state IMU-driven ESKF, acquisition-time replay, bounded PI with anti-windup, nominal allocation and zero probe. The detector monitors thruster health without influencing thrust allocation.',
+        technical: 'The IMU-driven 15-state ESKF estimates the vehicle state using acquisition-time replay. A bounded PI controller requests forces and moments, and the allocator uses nominal thruster effectiveness without identification excitation. The detector monitors thruster health without influencing thrust allocation.',
     },
     arrival: {
         label: 'Arrival-time filter',
         summary: 'Applies a delayed position or velocity reading to the time it arrives, as though the vehicle were still there.',
-        technical: 'The controlled arrival-time arm uses the same IMU-driven ESKF, controller and nominal allocation as the acquisition-time replay arm.',
+        technical: 'Arrival-time fusion uses the same IMU-driven ESKF, controller and nominal allocation as acquisition-time replay.',
     },
     replay: {
         label: 'Acquisition-time replay',
         summary: 'Applies a late reading at the time it was taken, then recomputes navigation forward to the present.',
-        technical: 'The controlled replay arm uses the same configuration as the arrival-time arm and admits aiding within its fixed 700 ms history.',
+        technical: 'Replay uses the same estimator and controller as arrival-time fusion and admits aiding within its 700 ms measurement-age limit.',
     },
 };
 
@@ -71,11 +71,11 @@ export function missionCue(mission, time, comparison) {
 
 export const components = [
     ['Reference trajectory', 'A programmed path gives the robot a target position and orientation at each point in the descent.'],
-    ['Controller', 'The controller compares the target with the estimated motion and requests forces and moments. The final PI controller responds to current error and adds a correction for persistent error. Anti-windup limits that buildup when the thrusters cannot deliver the request.'],
-    ['Thrust allocation', 'The allocator divides the requested forces and moments among eight thrusters while respecting thrust and rate limits. The final allocator uses nominal thruster health. The detector monitors thruster health without influencing thrust allocation because it can flag the wrong thruster.'],
+    ['Controller', 'The outer loop converts pose error into target velocity. The inner loop compares target and estimated body velocity and requests forces and moments. Integral action corrects persistent velocity error, and anti-windup limits the integral when allocation cannot deliver the request.'],
+    ['Thrust allocation', 'The allocator converts the requested body wrench into eight thruster commands subject to thrust and command-rate limits. It uses nominal effectiveness. The detector monitors thruster health without influencing thrust allocation.'],
     ['Eight thrusters', 'Four fixed horizontal thrusters push forward or sideways and turn the nose. Four vertical thrusters change depth and tilt. The simulator models response lag, thrust limits and loss of effectiveness.'],
-    ['Vehicle physics', 'The Fossen marine dynamics model calculates how the vehicle moves through water. It includes inertia, the water carried along with the vehicle, drag, buoyancy and motion relative to the current.'],
+    ['Vehicle dynamics', 'The nonlinear six-degree-of-freedom marine model converts produced thrust into vehicle accelerations and motion. It includes rigid-body inertia, added mass, hydrodynamic drag, restoring forces and current.'],
     ['Sensors', 'The IMU measures acceleration and rotation. The Doppler velocity log (DVL) measures motion relative to the bottom, the pressure sensor measures depth, and the acoustic USBL system provides position fixes. Those fixes can arrive late.'],
-    ['Navigation estimator', 'The error-state Kalman filter (ESKF) uses the IMU to predict motion and the other sensors to correct it. Acquisition-time replay inserts a delayed reading into recent history, then re-applies later steps to bring the estimate up to date.'],
-    ['Feedback', 'The controller uses the latest position, orientation and motion estimates for its next decision. Repeating this process closes the loop from the trajectory to the thrusters and back.'],
+    ['State estimator', 'The inertial error-state Kalman filter (ESKF) uses IMU measurements to propagate position, velocity and attitude. DVL, depth and USBL correct the estimate. Acquisition-time replay applies delayed observations at acquisition time and recomputes the intervening state history.'],
+    ['Vehicle response and feedback', 'The vehicle moves in response to the produced thrust and disturbances. Sensors measure that motion, the estimator updates the state and the controller uses the new estimate to calculate the next wrench request. This closes the feedback loop.'],
 ];

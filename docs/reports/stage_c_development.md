@@ -1,4 +1,4 @@
-# Stage C: exploratory mechanism analysis
+# Navigation and measurement-replay mechanism analysis
 
 The 300 development records support two distinct improvements: inertial navigation removes the large consistency failure associated with a nominal wrench model, and acquisition-time replay removes the large tracking penalty from delayed aiding. Neither change repairs the single-loss diagnosis under actuator mismatch. The matched tracking result is compatible with the declared margin, but the matched produced-thrust effort criterion fails. These are exploratory findings on six reused draws, not independent confirmation or evidence of hard real-time feasibility.
 
@@ -50,7 +50,7 @@ Packet counts agree with that distinction. Mean DVL/USBL arrivals are 801/71 mat
 
 ## Wrench independence, physical mismatch and diagnosis
 
-Matched C worsens B tracking from .0767 to .1481 m when health feedback and adaptive probe policy are removed. D restores .0799 m without needing a fault label; E equals D here. Relative to C, E reduces matched position estimation error by .0582 m [−.0775, −.0418], and actuator estimation error by .0580 m [−.0839, −.0361]. These observations agree with the [prior nominal-wrench failure mechanism](robustness_report.md) and the independent [changed-wrench invariance and mathematical audit](../verification/mathematical_audit.md). The closed-loop records alone do not separate every controller-interface contribution.
+Matched C worsens B tracking from .0767 to .1481 m when health feedback and adaptive probe policy are removed. D restores .0799 m without needing a fault label; E equals D here. Relative to C, E reduces matched position estimation error by .0582 m [−.0775, −.0418], and actuator estimation error by .0580 m [−.0839, −.0361]. These observations agree with the [prior nominal-wrench failure mechanism](robustness_report.md) and the independent [changed-wrench invariance and mathematical verification](../verification/mathematical_audit.md). The closed-loop records alone do not separate every controller-interface contribution.
 
 Consistency improves in common comparison coordinates as well as in the dimension-normalized full state. Actuator B/E marginal position, velocity and attitude NEES are 12.57/2.98, 3.37/3.36 and 105.56/3.77; the reference mean for each three-dimensional marginal is three. Thus the benefit is chiefly position and attitude, not a universal reduction in every statistic. Actuator full-state central-band coverage rises from .0013 to .9386. E retains some elevated attitude/velocity NEES and does not demonstrate exact calibration. On Healthy, B is closer to one in full normalized NEES, while its velocity marginal is only 1.43 versus E's 3.32. Both overconfidence and underconfidence matter. The development fields named `NEES95`/`NIS95` measure the central 95% chi-square band, not the one-sided 95% confidence ellipsoid; those conventions must not be combined.
 

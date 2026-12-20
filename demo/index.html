@@ -158,7 +158,7 @@
         </div>
         <section id="how_view" class="how_view" hidden>
             <h1>Architecture</h1>
-            <p>Underwater, position fixes are intermittent and can arrive after the vehicle has moved. The robot must estimate its motion between fixes, then steer using that estimate. Select a step to trace the loop.</p>
+            <p>The sensors measure the vehicle’s response to thrust. The state estimator combines those measurements, the controller compares estimated motion with the reference, and the allocator commands the thrusters. Select a component to trace the feedback loop.</p>
             <ol id="loop_steps" class="loop_steps"></ol>
             <section id="component" class="component" aria-live="polite">
                 <h2 id="component_title"></h2><p id="component_text"></p>
